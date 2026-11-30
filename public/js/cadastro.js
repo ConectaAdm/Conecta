@@ -48,8 +48,7 @@ form.addEventListener('submit', async (event) => {
     alert('Cadastro realizado com sucesso!');
     form.reset();
     
-    // Redireciona para o dashboard ou login opcionalmente
-    window.location.href = '/dashboard';
+    window.location.href = '/pages/dashboard.html';
 
   } catch (error) {
     alert('Erro ao cadastrar: ' + error.message);
@@ -60,4 +59,29 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-const nome = document.getElementById('nome').value.trim(); // Garante que pega o valor do input com id="nome"
+// Cadastro / Login com Google
+const btnGoogleLogin = document.getElementById('btnGoogleLogin');
+
+if (btnGoogleLogin) {
+  btnGoogleLogin.addEventListener('click', async () => {
+    const spanText = btnGoogleLogin.querySelector('span');
+    const originalText = spanText ? spanText.textContent : 'Cadastrar com o Google';
+
+    btnGoogleLogin.disabled = true;
+    if (spanText) spanText.textContent = 'Redirecionando...';
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/pages/dashboard.html`
+      }
+    });
+
+    if (error) {
+      alert('Erro ao conectar com o Google: ' + error.message);
+      console.error(error);
+      btnGoogleLogin.disabled = false;
+      if (spanText) spanText.textContent = originalText;
+    }
+  });
+}

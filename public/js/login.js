@@ -1,4 +1,3 @@
-
 const SUPABASE_URL = 'https://ogpylujeroumxxhnpzwo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM';
 
@@ -24,7 +23,7 @@ form.addEventListener('submit', async (event) => {
 
     if (error) throw error;
 
-    window.location.href = '/dashboard';
+    window.location.href = '/pages/dashboard.html';
 
   } catch (error) {
     alert('Erro ao fazer login: ' + error.message);
@@ -34,3 +33,30 @@ form.addEventListener('submit', async (event) => {
     btnSubmit.innerText = 'Entrar';
   }
 });
+
+// Login com Google
+const btnGoogleLogin = document.getElementById('btnGoogleLogin');
+
+if (btnGoogleLogin) {
+  btnGoogleLogin.addEventListener('click', async () => {
+    const spanText = btnGoogleLogin.querySelector('span');
+    const originalText = spanText ? spanText.textContent : 'Continuar com o Google';
+
+    btnGoogleLogin.disabled = true;
+    if (spanText) spanText.textContent = 'Redirecionando...';
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/pages/dashboard.html`
+      }
+    });
+
+    if (error) {
+      alert('Erro ao conectar com o Google: ' + error.message);
+      console.error(error);
+      btnGoogleLogin.disabled = false;
+      if (spanText) spanText.textContent = originalText;
+    }
+  });
+}

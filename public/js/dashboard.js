@@ -116,17 +116,40 @@ async function carregarDadosUsuario() {
     usuarioAtual = user;
 
     // Tenta buscar da tabela alunos
-    const { data: aluno } = await supabase
+    let { data: aluno } = await supabase
       .from('alunos')
       .select('nome, instituicao')
       .eq('id', user.id)
       .maybeSingle();
 
+    const nomeGoogle = user.user_metadata?.nome || user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+    const instituicaoInicial = user.user_metadata?.instituicao || 'Estudante';
+
+    // Se entrou via Google (ou outro provedor) e ainda não existe na tabela 'alunos', cria o registro
+    if (!aluno) {
+      const { error: insertError } = await supabase
+        .from('alunos')
+        .insert([
+          {
+            id: user.id,
+            email: user.email,
+            nome: nomeGoogle,
+            instituicao: instituicaoInicial
+          }
+        ]);
+
+      if (!insertError) {
+        aluno = { nome: nomeGoogle, instituicao: instituicaoInicial };
+      } else {
+        console.error('Erro ao criar registro inicial na tabela alunos:', insertError);
+      }
+    }
+
     // ORDEM DE PRIORIDADE CORRIGIDA: 
     // 1º user_metadata (o que foi alterado recentemente por último)
     // 2º tabela alunos 
     // 3º email
-    const nomeCompleto = user.user_metadata?.nome || user.user_metadata?.full_name || aluno?.nome || user.email.split('@')[0];
+    const nomeCompleto = user.user_metadata?.nome || user.user_metadata?.full_name || user.user_metadata?.name || aluno?.nome || user.email.split('@')[0];
     const instituicao = user.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
 
     const nameElement = document.getElementById('headerUserName');

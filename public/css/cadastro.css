@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-/* Corrigido o seletor universal de '-' para '*' */
 * {
   margin: 0;
   padding: 0;
@@ -91,6 +90,52 @@ input, button, select, textarea {
   background-color: #4338ca;
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.auth-divider span {
+  padding: 0 0.75rem;
+}
+
+.btn-google {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn-google:hover:not(:disabled) {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.btn-google:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .auth-footer {
   text-align: center;
   font-size: 0.875rem;
@@ -130,10 +175,11 @@ input, button, select, textarea {
 
   .input-group input {
     padding: 0.7rem 0.85rem;
-    font-size: 16px; /* Evita o zoom automático no iOS ao focar no campo */
+    font-size: 16px;
   }
 
-  .auth-card .btn-primary {
+  .auth-card .btn-primary,
+  .btn-google {
     padding: 0.75rem;
     font-size: 0.95rem;
   }
