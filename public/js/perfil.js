@@ -1,11 +1,32 @@
+// ---------------------------------------------------------------------------
+// Configuração do Supabase
+// (a chave "publishable" foi feita para uso no navegador; a proteção dos dados
+// deve ser garantida pelas políticas de RLS no banco)
+// ---------------------------------------------------------------------------
 const SUPABASE_URL = 'https://ogpylujeroumxxhnpzwo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM';
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let usuarioAtual = null;
 
+// Valores padrão exibidos quando o usuário ainda não preencheu o perfil
+const CURSO_PADRAO = 'Eng. Software • 4º P.';
+const TAGS_PADRAO = ['POO', 'Back-end', 'Estrutura de Dados'];
+
+// Estado da página
+let usuarioAtual = null;
+let tagsUsuario = [];
+
+// Atalho para document.getElementById
+const byId = (id) => document.getElementById(id);
+
+
+// ---------------------------------------------------------------------------
+// Inicialização
+// ---------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
-    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
+
+    // Sem sessão ativa: volta para o login
     if (!session) {
         window.location.href = '/login';
         return;
@@ -16,81 +37,114 @@ document.addEventListener('DOMContentLoaded', async () => {
     carregarTagsSalvas();
 });
 
-function atualizarDadosNaTela() {
-    const nome = usuarioAtual.user_metadata?.full_name || usuarioAtual.email.split('@')[0];
-    const curso = usuarioAtual.user_metadata?.course || 'Eng. Software • 4º P.';
-    const iniciais = nome.substring(0, 2).toUpperCase();
 
-    document.getElementById('userAvatarInitials').textContent = iniciais;
-    document.getElementById('headerUserName').textContent = nome;
-    document.getElementById('headerUserCourse').textContent = curso;
+// ---------------------------------------------------------------------------
+// Persistência (user_metadata do Supabase Auth)
+// ---------------------------------------------------------------------------
 
-    document.getElementById('cardAvatarInitials').textContent = iniciais;
-    document.getElementById('cardUserName').textContent = nome;
-    document.getElementById('cardUserCourse').textContent = curso;
+// Salva novos dados no user_metadata preservando os já existentes e,
+// se der certo, mantém o usuário local sincronizado com o servidor.
+async function atualizarMetadados(novosDados) {
+    const { data, error } = await supabaseClient.auth.updateUser({
+        data: { ...usuarioAtual.user_metadata, ...novosDados }
+    });
+
+    if (!error) usuarioAtual = data.user;
+    return { error };
 }
 
-// Carregar tags salvas do usuário (salvas no user_metadata do Supabase)
-function carregarTagsSalvas() {
-    const container = document.getElementById('tagsContainer');
-    container.innerHTML = '';
 
-    const tagsSalvas = usuarioAtual.user_metadata?.tags || ['POO', 'Back-end', 'Estrutura de Dados'];
-    
-    tagsSalvas.forEach(tagTexto => {
-        criarElementoTag(tagTexto);
+// ---------------------------------------------------------------------------
+// Dados do usuário na tela
+// ---------------------------------------------------------------------------
+function atualizarDadosNaTela() {
+    const metadata = usuarioAtual.user_metadata;
+    const nome = metadata?.full_name || usuarioAtual.email?.split('@')[0] || 'Usuário';
+    const curso = metadata?.course || CURSO_PADRAO;
+    const iniciais = nome.substring(0, 2).toUpperCase();
+
+    const campos = {
+        userAvatarInitials: iniciais,
+        headerUserName: nome,
+        headerUserCourse: curso,
+        cardAvatarInitials: iniciais,
+        cardUserName: nome,
+        cardUserCourse: curso
+    };
+
+    Object.entries(campos).forEach(([id, valor]) => {
+        byId(id).textContent = valor;
     });
 }
 
+
+// ---------------------------------------------------------------------------
+// Tags
+// ---------------------------------------------------------------------------
+
+// Carrega as tags salvas do usuário (ou as padrão) e desenha na tela
+function carregarTagsSalvas() {
+    const salvas = usuarioAtual.user_metadata?.tags;
+    tagsUsuario = Array.isArray(salvas) ? [...salvas] : [...TAGS_PADRAO];
+    renderizarTags();
+}
+
+// Redesenha todas as tags a partir do estado (tagsUsuario)
+function renderizarTags() {
+    byId('tagsContainer').replaceChildren();
+    tagsUsuario.forEach(criarElementoTag);
+}
+
+// Cria o elemento visual de uma tag.
+// Usa textContent (não innerHTML), então o texto digitado nunca é interpretado como HTML.
 function criarElementoTag(texto) {
-    const container = document.getElementById('tagsContainer');
     const span = document.createElement('span');
     span.className = 'tag-item';
-    span.innerHTML = `${escapeHtml(texto)} <span class="remove-tag" onclick="removerTagEAtualizar(this)">✕</span>`;
-    container.appendChild(span);
+
+    const remover = document.createElement('span');
+    remover.className = 'remove-tag';
+    remover.textContent = '✕';
+    remover.addEventListener('click', () => removerTagEAtualizar(texto));
+
+    span.append(`${texto} `, remover);
+    byId('tagsContainer').appendChild(span);
 }
 
 async function adicionarTagAoBanco() {
-    const input = document.getElementById('tagInput');
+    const input = byId('tagInput');
     const valor = input.value.trim();
     if (!valor) return;
 
-    // Pega as tags atuais visíveis na tela
-    const tagsAtuais = Array.from(document.querySelectorAll('#tagsContainer .tag-item'))
-        .map(el => el.childNodes[0].nodeValue.trim());
-
-    if (tagsAtuais.includes(valor)) {
+    // Tag repetida: apenas limpa o campo
+    if (tagsUsuario.includes(valor)) {
         input.value = '';
         return;
     }
 
-    tagsAtuais.push(valor);
+    const { error } = await atualizarMetadados({ tags: [...tagsUsuario, valor] });
 
-    // Salva no Supabase Auth (user_metadata)
-    const { data, error } = await supabaseClient.auth.updateUser({
-        data: { ...usuarioAtual.user_metadata, tags: tagsAtuais }
-    });
-
-    if (!error) {
-        usuarioAtual = data.user;
-        carregarTagsSalvas();
-        input.value = '';
-    } else {
+    if (error) {
         alert('Erro ao salvar tag.');
+        return;
     }
+
+    carregarTagsSalvas();
+    input.value = '';
 }
 
-async function removerTagEAtualizar(element) {
-    const tagItem = element.parentElement;
-    tagItem.remove();
+async function removerTagEAtualizar(texto) {
+    // Remove da tela imediatamente, guardando a lista anterior caso o salvamento falhe
+    const tagsAnteriores = tagsUsuario;
+    tagsUsuario = tagsUsuario.filter((tag) => tag !== texto);
+    renderizarTags();
 
-    // Atualiza a lista restante no Supabase
-    const tagsAtuais = Array.from(document.querySelectorAll('#tagsContainer .tag-item'))
-        .map(el => el.childNodes[0].nodeValue.trim());
+    const { error } = await atualizarMetadados({ tags: tagsUsuario });
 
-    await supabaseClient.auth.updateUser({
-        data: { ...usuarioAtual.user_metadata, tags: tagsAtuais }
-    });
+    if (error) {
+        tagsUsuario = tagsAnteriores;
+        renderizarTags();
+        alert('Erro ao remover tag.');
+    }
 }
 
 function addTagFromInput() {
@@ -104,53 +158,53 @@ function handleTagKeyPress(event) {
     }
 }
 
-// Funções do Modal e Perfil
+
+// ---------------------------------------------------------------------------
+// Menu e modal de perfil
+// ---------------------------------------------------------------------------
 function toggleProfileMenu() {
-    const menu = document.getElementById('profileMenu');
+    const menu = byId('profileMenu');
     menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
 }
 
 function openProfileModal() {
-    document.getElementById('profileModal').style.display = 'flex';
-    document.getElementById('profileMenu').style.display = 'none';
+    byId('profileModal').style.display = 'flex';
+    byId('profileMenu').style.display = 'none';
 
-    document.getElementById('inputName').value = usuarioAtual.user_metadata?.full_name || '';
-    document.getElementById('inputCourse').value = usuarioAtual.user_metadata?.course || '';
+    byId('inputName').value = usuarioAtual.user_metadata?.full_name || '';
+    byId('inputCourse').value = usuarioAtual.user_metadata?.course || '';
 }
 
 function closeProfileModal() {
-    document.getElementById('profileModal').style.display = 'none';
+    byId('profileModal').style.display = 'none';
 }
 
 async function saveProfile() {
-    const novoNome = document.getElementById('inputName').value.trim();
-    const novoCurso = document.getElementById('inputCourse').value.trim();
+    const novoNome = byId('inputName').value.trim();
+    const novoCurso = byId('inputCourse').value.trim();
 
     if (!novoNome) {
         alert('O nome não pode estar vazio.');
         return;
     }
 
-    const { data, error } = await supabaseClient.auth.updateUser({
-        data: { ...usuarioAtual.user_metadata, full_name: novoNome, course: novoCurso }
-    });
+    const { error } = await atualizarMetadados({ full_name: novoNome, course: novoCurso });
 
     if (error) {
         alert('Erro ao salvar os dados.');
-    } else {
-        alert('Perfil atualizado com sucesso!');
-        usuarioAtual = data.user;
-        atualizarDadosNaTela();
-        closeProfileModal();
+        return;
     }
+
+    alert('Perfil atualizado com sucesso!');
+    atualizarDadosNaTela();
+    closeProfileModal();
 }
 
-window.fazerLogout = async function() {
+
+// ---------------------------------------------------------------------------
+// Logout
+// ---------------------------------------------------------------------------
+window.fazerLogout = async function () {
     await supabaseClient.auth.signOut();
     window.location.href = '/login';
 };
-
-function escapeHtml(text) {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-    return text.replace(/[&<>"']/g, function(m) { return map[m]; });
-}
