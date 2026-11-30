@@ -4,7 +4,7 @@ if (typeof window.supabaseClient === 'undefined') {
   window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
 
-var supabase = window.supabaseClient;
+const sb = window.supabaseClient;
 let usuarioAtual = null;
 
 window.toggleProfileMenu = function() {
@@ -15,7 +15,7 @@ window.toggleProfileMenu = function() {
 };
 
 window.fazerLogout = async function() {
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   window.location.href = '/login';
 };
 
@@ -27,7 +27,7 @@ window.openProfileModal = function() {
 
   const nameElement = document.getElementById('headerUserName');
   const courseElement = document.getElementById('headerUserCourse');
-  
+
   const inputName = document.getElementById('inputName');
   const inputCourse = document.getElementById('inputCourse');
 
@@ -51,7 +51,7 @@ window.saveProfile = async function() {
 
   try {
     // 1. Atualiza no Supabase Auth (metadados)
-    const { data, error: authError } = await supabase.auth.updateUser({
+    const { data, error: authError } = await sb.auth.updateUser({
       data: { nome: novoNome, instituicao: novaInstituicao, full_name: novoNome }
     });
 
@@ -59,7 +59,7 @@ window.saveProfile = async function() {
 
     // 2. Atualiza na tabela 'alunos' para manter sincronizado
     if (usuarioAtual) {
-      await supabase
+      await sb
         .from('alunos')
         .update({ nome: novoNome, instituicao: novaInstituicao })
         .eq('id', usuarioAtual.id);
@@ -85,7 +85,7 @@ window.switchTab = function(tabId) {
   const activeTab = document.getElementById(tabId);
   if (activeTab) activeTab.classList.add('active');
 
-  const activeButton = Array.from(tabButtons).find(btn => 
+  const activeButton = Array.from(tabButtons).find(btn =>
     btn.getAttribute('onclick')?.includes(`'${tabId}'`)
   );
   if (activeButton) activeButton.classList.add('active');
@@ -94,10 +94,18 @@ window.switchTab = function(tabId) {
 document.addEventListener('DOMContentLoaded', async () => {
   await carregarDadosUsuario();
 
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session?.user) {
+      await carregarDadosUsuario();
+    } else if (event === 'SIGNED_OUT') {
+      window.location.href = '/login';
+    }
+  });
+
   window.addEventListener('click', (event) => {
     const profileContainer = document.querySelector('.user-profile-container');
     const profileMenu = document.getElementById('profileMenu');
-    
+
     if (profileMenu && profileContainer && !profileContainer.contains(event.target)) {
       profileMenu.classList.remove('show');
     }
@@ -106,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function carregarDadosUsuario() {
   try {
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await sb.auth.getUser();
 
     if (authError || !user) {
       window.location.href = '/login';
@@ -116,7 +124,7 @@ async function carregarDadosUsuario() {
     usuarioAtual = user;
 
     // Tenta buscar da tabela alunos
-    let { data: aluno } = await supabase
+    let { data: aluno } = await sb
       .from('alunos')
       .select('nome, instituicao')
       .eq('id', user.id)
@@ -127,7 +135,7 @@ async function carregarDadosUsuario() {
 
     // Se entrou via Google (ou outro provedor) e ainda não existe na tabela 'alunos', cria o registro
     if (!aluno) {
-      const { error: insertError } = await supabase
+      const { error: insertError } = await sb
         .from('alunos')
         .insert([
           {
@@ -145,9 +153,9 @@ async function carregarDadosUsuario() {
       }
     }
 
-    // ORDEM DE PRIORIDADE CORRIGIDA: 
+    // ORDEM DE PRIORIDADE CORRIGIDA:
     // 1º user_metadata (o que foi alterado recentemente por último)
-    // 2º tabela alunos 
+    // 2º tabela alunos
     // 3º email
     const nomeCompleto = user.user_metadata?.nome || user.user_metadata?.full_name || user.user_metadata?.name || aluno?.nome || user.email.split('@')[0];
     const instituicao = user.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
