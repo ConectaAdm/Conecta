@@ -7,71 +7,105 @@ const path = require('path');
 // Inicializa a aplicação Express
 const app = express();
 
-// Define a porta em que o servidor irá rodar (neste caso, a porta 3000)
-const port = 3000;
+// Porta do servidor: usa a variável de ambiente PORT (útil em hospedagem) ou 3000 por padrão
+const port = process.env.PORT || 3000;
+
+// Caminhos absolutos: funcionam independentemente de onde o comando "node" foi executado
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const PAGES_DIR = path.join(PUBLIC_DIR, 'pages');
+
+// Segurança: não expõe o header "X-Powered-By: Express"
+app.disable('x-powered-by');
 
 
-// PWA: o service worker (sw.js) nunca deve ficar preso no cache do navegador,
+// ---------------------------------------------------------------------------
+// PWA
+// (devem ficar ANTES do express.static para que estas regras tenham prioridade)
+// ---------------------------------------------------------------------------
+
+// O service worker (sw.js) nunca deve ficar preso no cache do navegador,
 // senão os usuários demoram a receber as atualizações do app.
 app.get('/sw.js', (req, res) => {
     res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.set('Service-Worker-Allowed', '/');
-    res.sendFile(path.join(__dirname, 'public', 'sw.js'));
+    res.sendFile(path.join(PUBLIC_DIR, 'sw.js'));
 });
 
-// PWA: entrega o manifesto com o tipo de conteúdo correto
+// Entrega o manifesto com o tipo de conteúdo correto
 app.get('/manifest.json', (req, res) => {
     res.type('application/manifest+json');
-    res.sendFile(path.join(__dirname, 'public', 'manifest.json'));
+    res.sendFile(path.join(PUBLIC_DIR, 'manifest.json'));
 });
 
-// Configura o Express para servir arquivos estáticos (como CSS, imagens, JavaScript do cliente) a partir da pasta 'public'
-app.use(express.static('public'));
 
-// Rota principal: renderiza a página inicial (Home)
+// ---------------------------------------------------------------------------
+// Arquivos estáticos (CSS, imagens, JavaScript do cliente) da pasta 'public'
+// ---------------------------------------------------------------------------
+app.use(express.static(PUBLIC_DIR));
+
+
+// ---------------------------------------------------------------------------
+// Rotas de páginas
+// ---------------------------------------------------------------------------
+
+// Rota principal: página inicial (Home), localizada diretamente em 'public'
 app.get('/', (req, res) => {
-    // Retorna o arquivo 'index.html' localizado diretamente na pasta 'public'
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-// Rota para a página de Login
-app.get('/login', (req, res) => {
-    // Retorna o arquivo 'login.html' dentro da subpasta 'pages'
-    res.sendFile(path.join(__dirname, 'public', 'pages', 'login.html'));
+// Mapa "rota -> arquivo" das páginas localizadas em 'public/pages'.
+// Para criar uma nova página, basta adicionar uma linha aqui.
+const pages = {
+    '/login': 'login.html',           // Login
+    '/cadastro': 'cadastro.html',     // Cadastro
+    '/dashboard': 'dashboard.html',   // Painel de Controle (Dashboard)
+    '/chat': 'chat.html',             // Chat de conversas
+    '/materiais': 'materiais.html',   // Materiais de estudo ou conteúdo
+    '/pomodoro': 'pomodoro.html',     // Ferramenta de produtividade Pomodoro
+    '/perfil': 'perfil.html'          // Perfil do usuário
+};
+
+Object.entries(pages).forEach(([route, file]) => {
+    app.get(route, (req, res) => {
+        res.sendFile(path.join(PAGES_DIR, file));
+    });
 });
 
-// Rota para a página de Cadastro
-app.get('/cadastro', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'pages', 'cadastro.html'));
+
+// ---------------------------------------------------------------------------
+// Tratamento de erros
+// ---------------------------------------------------------------------------
+
+// 404: nenhuma rota ou arquivo estático correspondeu à requisição
+app.use((req, res) => {
+    res.status(404).send('Página não encontrada');
 });
 
-// Rota para a página do Painel de Controle (Dashboard)
-app.get('/dashboard', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'pages', 'dashboard.html'));
+// Erros gerais (ex.: falha ao enviar um arquivo): registra no console e responde sem vazar detalhes
+app.use((err, req, res, next) => {
+    console.error(`Erro em ${req.method} ${req.originalUrl}:`, err.message);
+
+    // Se a resposta já começou a ser enviada, delega ao tratador padrão do Express
+    if (res.headersSent) return next(err);
+
+    res.status(err.status || 500).send('Erro interno do servidor');
 });
 
-// Rota para a página do Chat de conversas
-app.get('/chat', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'pages', 'chat.html'));
-});
 
-// Rota para a página de Materiais de estudo ou conteúdo
-app.get('/materiais', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'pages', 'materiais.html'));
-});
-
-// Rota para a ferramenta de produtividade Pomodoro
-app.get('/pomodoro', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'pages', 'pomodoro.html'));
-});
-
-// Rota para a página de Perfil do usuário
-app.get('/perfil', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'pages', 'perfil.html'));
-});
+// ---------------------------------------------------------------------------
+// Inicialização
+// ---------------------------------------------------------------------------
 
 // Inicia o servidor e faz com que ele escute as requisições na porta definida
-app.listen(port, () => {
-    // Exibe uma mensagem no console indicando que o servidor está rodando com sucesso
+const server = app.listen(port, () => {
     console.log(`Servidor ativo em http://localhost:${port}`);
 });
+
+// Encerramento limpo: finaliza as conexões em andamento ao receber Ctrl+C ou sinal de parada
+function shutdown(signal) {
+    console.log(`\n${signal} recebido. Encerrando o servidor...`);
+    server.close(() => process.exit(0));
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
