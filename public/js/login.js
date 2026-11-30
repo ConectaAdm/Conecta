@@ -60,3 +60,21 @@ if (btnGoogleLogin) {
     }
   });
 }
+
+const { data, error } = await supabaseClient.auth.signInWithPassword({
+  email,
+  password,
+});
+
+if (error) {
+  const msg = error.message.toLowerCase();
+
+  if (msg.includes("invalid login credentials") || msg.includes("email not confirmed")) {
+    mostrarErro("E-mail ou senha incorretos. Verifique seus dados ou cadastre-se.");
+  } else {
+    mostrarErro("Não foi possível entrar agora. Tente novamente em instantes.");
+  }
+  return;
+}
+
+window.location.href = "/pages/dashboard.html";
