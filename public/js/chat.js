@@ -1,9 +1,9 @@
-const SUPABASE_URL = 'https://ogpylujeroumxxhnpzwo.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM';
-
 const supabaseClient =
   window.CONECTA_AUTH?.supabase ||
-  window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.supabase.createClient(
+    'https://ogpylujeroumxxhnpzwo.supabase.co',
+    'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM'
+  );
 
 let salaAtualId = null;
 let usuarioAtual = null;
