@@ -1,31 +1,30 @@
-/* Força o visual limpo do card de perfil no navbar (sobrepõe responsive.css) */
-header.navbar .user-profile-container button.user-avatar-wrapper,
+header.navbar .user-profile-container,
+header.navbar .user-profile-container * {
+    box-sizing: border-box;
+}
+
 header.navbar .user-profile-container .user-avatar-wrapper {
-    background-color: transparent !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0.35rem 0.65rem !important;
-    border-radius: 10px !important;
+    all: unset;
     display: inline-flex !important;
     align-items: center !important;
     gap: 0.65rem !important;
-    text-align: left !important;
+    padding: 0.35rem 0.65rem !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
     cursor: pointer !important;
-    outline: none !important;
-    transition: background-color 0.2s ease !important;
 }
 
-header.navbar .user-profile-container button.user-avatar-wrapper:hover,
 header.navbar .user-profile-container .user-avatar-wrapper:hover {
-    background-color: #f1f5f9 !important;
+    background: #f1f5f9 !important;
 }
 
-header.navbar .user-avatar {
+header.navbar .user-profile-container .user-avatar {
     width: 38px !important;
     height: 38px !important;
     border-radius: 50% !important;
-    background-color: #4f46e5 !important;
+    background: #4f46e5 !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     font-size: 0.85rem !important;
@@ -35,14 +34,15 @@ header.navbar .user-avatar {
     flex-shrink: 0 !important;
 }
 
-header.navbar .user-info-brief {
+header.navbar .user-profile-container .user-info-brief {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
+    text-align: left !important;
     line-height: 1.25 !important;
 }
 
-header.navbar .user-name {
+header.navbar .user-profile-container .user-name {
     font-size: 0.9rem !important;
     font-weight: 600 !important;
     color: #0f172a !important;
@@ -50,7 +50,7 @@ header.navbar .user-name {
     text-align: left !important;
 }
 
-header.navbar .user-course {
+header.navbar .user-profile-container .user-course {
     font-size: 0.78rem !important;
     font-weight: 400 !important;
     color: #64748b !important;
