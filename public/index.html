@@ -13,6 +13,10 @@
         if (window.location.hash && window.location.hash.includes('access_token')) {
             window.location.replace('./pages/dashboard.html' + window.location.hash);
         }
+        // Se a URL vier de um link de recuperação de senha do Supabase, manda direto para a página de nova senha
+        if (window.location.hash.includes('type=recovery')) {
+        window.location.href = '/pages/redefinir-senha.html' + window.location.hash;
+        }
     </script>
 </head>
 
