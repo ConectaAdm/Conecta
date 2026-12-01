@@ -66,8 +66,7 @@ if (form) {
 const btnEsqueciSenha = document.getElementById('btnEsqueciSenha');
 
 if (btnEsqueciSenha) {
-  btnEsqueciSenha.addEventListener('click', async (event) => {
-    event.preventDefault();
+  btnEsqueciSenha.addEventListener('click', async () => {
     setErro('');
     setSucesso('');
 
@@ -82,7 +81,7 @@ if (btnEsqueciSenha) {
 
     const textoOriginal = btnEsqueciSenha.textContent;
     btnEsqueciSenha.textContent = 'Enviando...';
-    btnEsqueciSenha.style.pointerEvents = 'none';
+    btnEsqueciSenha.disabled = true;
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -106,7 +105,7 @@ if (btnEsqueciSenha) {
       setErro('Erro de conexão ao tentar enviar o e-mail de recuperação.');
     } finally {
       btnEsqueciSenha.textContent = textoOriginal;
-      btnEsqueciSenha.style.pointerEvents = 'auto';
+      btnEsqueciSenha.disabled = false;
     }
   });
 }
