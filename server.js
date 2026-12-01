@@ -57,7 +57,8 @@ app.get('/', (req, res) => {
 // Para criar uma nova página, basta adicionar uma linha aqui.
 const pages = {
     '/login': 'login.html',           // Login
-    '/cadastro': 'cadastro.html',     // Cadastro
+    '/cadastro': 'cadastro.html', 
+    '/redefinir-senha': 'redefinir-senha.html',    // Cadastro
     '/dashboard': 'dashboard.html',   // Painel de Controle (Dashboard)
     '/chat': 'chat.html',             // Chat de conversas
     '/materiais': 'materiais.html',   // Materiais de estudo ou conteúdo
