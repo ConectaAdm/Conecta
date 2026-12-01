@@ -7,10 +7,7 @@ const form = document.getElementById('loginForm');
 const loginErro = document.getElementById('loginErro');
 
 function setErro(mensagem) {
-  if (!loginErro) {
-    if (mensagem) alert(mensagem);
-    return;
-  }
+  if (!loginErro) return;
   loginErro.textContent = mensagem || '';
   loginErro.hidden = !mensagem;
 }
@@ -20,7 +17,7 @@ if (form) {
     event.preventDefault();
     setErro('');
 
-    const email = document.getElementById('email').value.trim();
+    const email = document.getElementById('email').value.trim().toLowerCase();
     const password = document.getElementById('senha').value;
     const btnSubmit = form.querySelector('button[type="submit"]');
 
@@ -35,10 +32,13 @@ if (form) {
 
       if (error) {
         const msg = (error.message || '').toLowerCase();
+
         if (msg.includes('invalid login credentials') || msg.includes('email not confirmed')) {
-          setErro('E-mail ou senha incorretos. Verifique seus dados ou cadastre-se.');
+          setErro('Erro ao fazer login: usuário ou senha incorretos ou não encontrados');
+        } else if (msg.includes('too many requests')) {
+          setErro('Erro ao fazer login: muitas tentativas seguidas. Aguarde alguns minutos.');
         } else {
-          setErro('Não foi possível entrar agora. Tente novamente em instantes.');
+          setErro('Erro ao fazer login: usuário ou senha incorretos ou não encontrados');
         }
         return;
       }
@@ -46,7 +46,7 @@ if (form) {
       window.location.href = '/pages/dashboard.html';
     } catch (error) {
       console.error(error);
-      setErro('Não foi possível entrar agora. Tente novamente em instantes.');
+      setErro('Erro ao fazer login: usuário ou senha incorretos ou não encontrados');
     } finally {
       btnSubmit.disabled = false;
       btnSubmit.innerText = 'Entrar';
@@ -76,13 +76,13 @@ if (btnGoogleLogin) {
 
       if (error) {
         console.error(error);
-        setErro('Erro ao conectar com o Google: ' + error.message);
+        setErro('Erro ao fazer login com o Google.');
         btnGoogleLogin.disabled = false;
         if (spanText) spanText.textContent = originalText;
       }
     } catch (error) {
       console.error(error);
-      setErro('Não foi possível conectar com o Google agora.');
+      setErro('Erro ao fazer login com o Google.');
       btnGoogleLogin.disabled = false;
       if (spanText) spanText.textContent = originalText;
     }
