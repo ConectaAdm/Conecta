@@ -8,18 +8,19 @@ const erroEl = document.getElementById('redefinirErro');
 const sucessoEl = document.getElementById('redefinirSucesso');
 
 function setErro(msg) {
+  if (!erroEl) return;
   erroEl.textContent = msg || '';
   erroEl.hidden = !msg;
-  if (msg) sucessoEl.hidden = true;
+  if (msg && sucessoEl) sucessoEl.hidden = true;
 }
 
 function setSucesso(msg) {
+  if (!sucessoEl) return;
   sucessoEl.textContent = msg || '';
   sucessoEl.hidden = !msg;
-  if (msg) erroEl.hidden = true;
+  if (msg && erroEl) erroEl.hidden = true;
 }
 
-// Garante que o token de recuperação da URL seja processado pelo Supabase
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') {
     setErro('');

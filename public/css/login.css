@@ -90,13 +90,25 @@ input, button, select, textarea {
   color: #64748b;
 }
 
-.form-options a {
+.form-options a,
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
   color: #4f46e5;
+  font-size: 0.85rem;
+  cursor: pointer;
   text-decoration: none;
 }
 
-.form-options a:hover {
+.form-options a:hover,
+.link-btn:hover:not(:disabled) {
   text-decoration: underline;
+}
+
+.link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .form-error {
