@@ -1,4 +1,4 @@
-const supabaseClient =
+const chatSupabase =
   window.CONECTA_AUTH?.supabase ||
   window.supabase.createClient(
     'https://ogpylujeroumxxhnpzwo.supabase.co',
@@ -10,7 +10,7 @@ let usuarioAtual = null;
 let arquivoSelecionado = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  const { data: { session }, error } = await chatSupabase.auth.getSession();
   if (error || !session) {
     window.location.href = '/pages/login.html';
     return;
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
         const filePath = `${salaAtualId}/${fileName}`;
 
-        const { error: uploadError } = await supabaseClient.storage
+        const { error: uploadError } = await chatSupabase.storage
           .from('materiais-chat')
           .upload(filePath, arquivoSelecionado);
 
@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         // Obter a URL pública do arquivo
-        const { data: publicUrlData } = supabaseClient.storage
+        const { data: publicUrlData } = chatSupabase.storage
           .from('materiais-chat')
           .getPublicUrl(filePath);
 
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       // Inserir a mensagem/material na tabela de mensagens
-      const { error: err } = await supabaseClient.from('mensagens').insert([
+      const { error: err } = await chatSupabase.from('mensagens').insert([
         {
           sala_id: salaAtualId,
           user_id: usuarioAtual.id,
@@ -126,7 +126,7 @@ async function carregarPerfilHeader() {
 
   let aluno = null;
 
-  const { data: porId, error: erroId } = await supabaseClient
+  const { data: porId, error: erroId } = await chatSupabase
     .from('alunos')
     .select('nome, instituicao')
     .eq('id', usuarioAtual.id)
@@ -139,7 +139,7 @@ async function carregarPerfilHeader() {
   if (porId) {
     aluno = porId;
   } else {
-    const { data: porUserId, error: erroUserId } = await supabaseClient
+    const { data: porUserId, error: erroUserId } = await chatSupabase
       .from('alunos')
       .select('nome, instituicao')
       .eq('user_id', usuarioAtual.id)
@@ -170,7 +170,7 @@ async function carregarPerfilHeader() {
 }
 
 async function carregarSalas() {
-  const { data: salas, error } = await supabaseClient
+  const { data: salas, error } = await chatSupabase
     .from('salas')
     .select('*')
     .order('created_at', { ascending: false });
@@ -224,7 +224,7 @@ async function salvarNovaSala() {
     return;
   }
 
-  const { error } = await supabaseClient
+  const { error } = await chatSupabase
     .from('salas')
     .insert([{ nome, topico: topico || 'Estudos gerais' }])
     .select();
@@ -239,7 +239,7 @@ async function salvarNovaSala() {
 }
 
 async function verificarSeEMembro(salaId, userId) {
-  const { data } = await supabaseClient
+  const { data } = await chatSupabase
     .from('sala_membros')
     .select('*')
     .eq('sala_id', salaId)
@@ -279,7 +279,7 @@ async function mudarSala(sala) {
 }
 
 window.entrarNaSalaAtual = async function (salaId, nomeSala) {
-  const { data: aluno } = await supabaseClient
+  const { data: aluno } = await chatSupabase
     .from('alunos')
     .select('nome')
     .eq('id', usuarioAtual.id)
@@ -291,7 +291,7 @@ window.entrarNaSalaAtual = async function (salaId, nomeSala) {
     usuarioAtual.user_metadata?.full_name ||
     usuarioAtual.email.split('@')[0];
 
-  const { error } = await supabaseClient
+  const { error } = await chatSupabase
     .from('sala_membros')
     .insert([{ sala_id: salaId, user_id: usuarioAtual.id, user_nome: nomeUsuario }]);
 
@@ -313,7 +313,7 @@ window.sairDaSalaAtual = async function () {
   const confirmar = confirm('Tem certeza que deseja sair desta sala de estudos?');
   if (!confirmar) return;
 
-  const { error } = await supabaseClient
+  const { error } = await chatSupabase
     .from('sala_membros')
     .delete()
     .eq('sala_id', salaAtualId)
@@ -329,12 +329,12 @@ window.sairDaSalaAtual = async function () {
 };
 
 window.fazerLogout = async function () {
-  await supabaseClient.auth.signOut();
+  await chatSupabase.auth.signOut();
   window.location.href = '/pages/login.html';
 };
 
 async function carregarParticipantes(salaId) {
-  const { data: membros, error } = await supabaseClient
+  const { data: membros, error } = await chatSupabase
     .from('sala_membros')
     .select('*')
     .eq('sala_id', salaId);
@@ -362,7 +362,7 @@ async function carregarMateriaisCompartilhados(salaId) {
   const containerMateriais = document.querySelector('.chat-details .shared-materials');
   if (!containerMateriais) return;
 
-  const { data: mensagens, error } = await supabaseClient
+  const { data: mensagens, error } = await chatSupabase
     .from('mensagens')
     .select('*')
     .eq('sala_id', salaId)
@@ -396,7 +396,7 @@ async function carregarMensagens(salaId) {
     </div>
   `;
 
-  const { data: mensagens, error } = await supabaseClient
+  const { data: mensagens, error } = await chatSupabase
     .from('mensagens')
     .select('*')
     .eq('sala_id', salaId)
@@ -419,10 +419,10 @@ async function carregarMensagens(salaId) {
 let canalAtual = null;
 function escutarTempoReal(salaId) {
   if (canalAtual) {
-    supabaseClient.removeChannel(canalAtual);
+    chatSupabase.removeChannel(canalAtual);
   }
 
-  canalAtual = supabaseClient
+  canalAtual = chatSupabase
     .channel(`room:${salaId}`)
     .on(
       'postgres_changes',
