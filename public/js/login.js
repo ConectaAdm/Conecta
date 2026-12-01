@@ -1,11 +1,19 @@
 const SUPABASE_URL = 'https://ogpylujeroumxxhnpzwo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const form = document.getElementById('loginForm');
 const loginErro = document.getElementById('loginErro');
 const loginSucesso = document.getElementById('loginSucesso');
+
+function getRedirectBaseUrl() {
+  const { origin, hostname } = window.location;
+  if (hostname === 'conecta-conectaadm.vercel.app') {
+    return 'https://conecta-phi-five.vercel.app';
+  }
+  return origin;
+}
 
 function setErro(mensagem) {
   if (!loginErro) return;
@@ -27,15 +35,25 @@ if (form) {
     setErro('');
     setSucesso('');
 
-    const email = document.getElementById('email').value.trim().toLowerCase();
-    const password = document.getElementById('senha').value;
+    const emailInput = document.getElementById('email');
+    const senhaInput = document.getElementById('senha');
     const btnSubmit = form.querySelector('button[type="submit"]');
 
-    btnSubmit.disabled = true;
-    btnSubmit.innerText = 'Entrando...';
+    const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
+    const password = senhaInput ? senhaInput.value : '';
+
+    if (!email || !password) {
+      setErro('Erro ao fazer login: usuário ou senha incorretos ou não encontrados');
+      return;
+    }
+
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.innerText = 'Entrando...';
+    }
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabaseClient.auth.signInWithPassword({
         email,
         password,
       });
@@ -51,13 +69,15 @@ if (form) {
         return;
       }
 
-      window.location.href = '/pages/dashboard.html';
+      window.location.href = `${getRedirectBaseUrl()}/pages/dashboard.html`;
     } catch (error) {
       console.error(error);
       setErro('Erro ao fazer login: usuário ou senha incorretos ou não encontrados');
     } finally {
-      btnSubmit.disabled = false;
-      btnSubmit.innerText = 'Entrar';
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = 'Entrar';
+      }
     }
   });
 }
@@ -84,8 +104,9 @@ if (btnEsqueciSenha) {
     btnEsqueciSenha.disabled = true;
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/pages/redefinir-senha.html`,
+      const redirectTo = `${getRedirectBaseUrl()}/pages/redefinir-senha.html`;
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo,
       });
 
       if (error) {
@@ -124,10 +145,10 @@ if (btnGoogleLogin) {
     if (spanText) spanText.textContent = 'Redirecionando...';
 
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/pages/dashboard.html`,
+          redirectTo: `${getRedirectBaseUrl()}/pages/dashboard.html`,
         },
       });
 
