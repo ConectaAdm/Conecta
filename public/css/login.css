@@ -95,6 +95,10 @@ input, button, select, textarea {
   text-decoration: none;
 }
 
+.form-options a:hover {
+  text-decoration: underline;
+}
+
 .form-error {
   background-color: #fef2f2;
   color: #dc2626;
@@ -108,6 +112,22 @@ input, button, select, textarea {
 }
 
 .form-error[hidden] {
+  display: none;
+}
+
+.form-success {
+  background-color: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.form-success[hidden] {
   display: none;
 }
 

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redefinir Senha - CONECTA</title>
+  <link rel="stylesheet" href="../css/login.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../js/redefinir-senha.js" defer></script>
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-header">
+      <a href="/" class="logo">CONECTA</a>
+      <h2>Criar nova senha</h2>
+      <p>Digite e confirme sua nova senha de acesso</p>
+    </div>
+
+    <form class="auth-form" id="redefinirForm">
+      <div class="form-group">
+        <label for="novaSenha">Nova senha</label>
+        <input type="password" id="novaSenha" placeholder="Mínimo 6 caracteres" minlength="6" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmarSenha">Confirmar nova senha</label>
+        <input type="password" id="confirmarSenha" placeholder="Repita a nova senha" minlength="6" required>
+      </div>
+
+      <p id="redefinirErro" class="form-error" role="alert" aria-live="polite" hidden></p>
+      <p id="redefinirSucesso" class="form-success" role="status" aria-live="polite" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block">Salvar nova senha</button>
+    </form>
+
+    <div class="auth-footer">
+      <p><a href="/pages/login.html">Voltar para o login</a></p>
+    </div>
+  </div>
+</body>
+</html>
