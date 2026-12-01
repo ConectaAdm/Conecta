@@ -13,6 +13,57 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+/* Padronização do card do perfil no navbar igual ao dashboard */
+.navbar .user-avatar-wrapper {
+    background: transparent;
+    border: none;
+    padding: 0.35rem 0.6rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.navbar .user-avatar-wrapper:hover {
+    background-color: #f1f5f9;
+}
+
+.navbar .user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: #4f46e5;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.navbar .user-info-brief {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.navbar .user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+    text-transform: none;
+}
+
+.navbar .user-course {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: #64748b;
+}
+
 .materials-container {
     max-width: 1200px;
     margin: 1.5rem auto;
