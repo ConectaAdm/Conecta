@@ -1,7 +1,7 @@
 const SUPABASE_URL = 'https://ogpylujeroumxxhnpzwo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_xN98jCv8nuTgBJoJN5wZXQ_3kb1F_MM';
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const form = document.getElementById('redefinirForm');
 const erroEl = document.getElementById('redefinirErro');
@@ -21,8 +21,8 @@ function setSucesso(msg) {
   if (msg && erroEl) erroEl.hidden = true;
 }
 
-supabase.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
     setErro('');
   }
 });
@@ -33,9 +33,12 @@ if (form) {
     setErro('');
     setSucesso('');
 
-    const novaSenha = document.getElementById('novaSenha').value;
-    const confirmarSenha = document.getElementById('confirmarSenha').value;
+    const novaSenhaInput = document.getElementById('novaSenha');
+    const confirmarSenhaInput = document.getElementById('confirmarSenha');
     const btnSubmit = form.querySelector('button[type="submit"]');
+
+    const novaSenha = novaSenhaInput ? novaSenhaInput.value : '';
+    const confirmarSenha = confirmarSenhaInput ? confirmarSenhaInput.value : '';
 
     if (novaSenha.length < 6) {
       setErro('A senha deve ter pelo menos 6 caracteres.');
@@ -47,11 +50,21 @@ if (form) {
       return;
     }
 
-    btnSubmit.disabled = true;
-    btnSubmit.innerText = 'Salvando...';
+    if (btnSubmit) {
+      btnSubmit.disabled = true;
+      btnSubmit.innerText = 'Salvando...';
+    }
 
     try {
-      const { error } = await supabase.auth.updateUser({
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      const hasRecoveryHash = window.location.hash.includes('access_token=') || window.location.search.includes('code=');
+
+      if (!sessionData?.session && !hasRecoveryHash) {
+        setErro('Sessão de recuperação não encontrada. Abra o link enviado para o seu e-mail.');
+        return;
+      }
+
+      const { error } = await supabaseClient.auth.updateUser({
         password: novaSenha,
       });
 
@@ -62,7 +75,7 @@ if (form) {
       }
 
       setSucesso('Senha alterada com sucesso! Redirecionando para o login...');
-      await supabase.auth.signOut();
+      await supabaseClient.auth.signOut();
       setTimeout(() => {
         window.location.href = '/pages/login.html';
       }, 2000);
@@ -70,8 +83,10 @@ if (form) {
       console.error(error);
       setErro('Não foi possível atualizar a senha agora.');
     } finally {
-      btnSubmit.disabled = false;
-      btnSubmit.innerText = 'Salvar nova senha';
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = 'Salvar nova senha';
+      }
     }
   });
 }
