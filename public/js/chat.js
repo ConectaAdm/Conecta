@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (err) {
         console.error('Erro ao enviar mensagem:', err);
-        alert('Erro ao enviar mensagem.');
+        alert(`Erro ao enviar mensagem: ${err.message}`);
       } else {
         if (input) {
           input.value = '';
@@ -124,18 +124,44 @@ async function carregarPerfilHeader() {
   const nameEl = document.getElementById('headerUserName');
   const courseEl = document.getElementById('headerUserCourse');
 
-  const { data: aluno } = await supabaseClient
+  let aluno = null;
+
+  const { data: porId, error: erroId } = await supabaseClient
     .from('alunos')
     .select('nome, instituicao')
     .eq('id', usuarioAtual.id)
     .maybeSingle();
 
+  if (erroId) {
+    console.warn('Erro ao buscar aluno por id:', erroId.message);
+  }
+
+  if (porId) {
+    aluno = porId;
+  } else {
+    const { data: porUserId, error: erroUserId } = await supabaseClient
+      .from('alunos')
+      .select('nome, instituicao')
+      .eq('user_id', usuarioAtual.id)
+      .maybeSingle();
+
+    if (erroUserId) {
+      console.warn('Erro ao buscar aluno por user_id:', erroUserId.message);
+    }
+    aluno = porUserId;
+  }
+
   const nome =
+    aluno?.nome ||
     usuarioAtual.user_metadata?.nome ||
     usuarioAtual.user_metadata?.full_name ||
-    aluno?.nome ||
     usuarioAtual.email.split('@')[0];
-  const curso = usuarioAtual.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
+
+  const curso =
+    aluno?.instituicao ||
+    usuarioAtual.user_metadata?.instituicao ||
+    'Estudante';
+
   const iniciais = nome.substring(0, 2).toUpperCase();
 
   if (nameEl) nameEl.textContent = nome;
@@ -205,10 +231,10 @@ async function salvarNovaSala() {
 
   if (error) {
     console.error('Erro ao criar sala:', error);
-    alert('Erro ao criar sala.');
+    alert(`Erro ao criar sala: ${error.message}`);
   } else {
     fecharModalSala();
-    carregarSalas();
+    await carregarSalas();
   }
 }
 
@@ -260,9 +286,9 @@ window.entrarNaSalaAtual = async function (salaId, nomeSala) {
     .maybeSingle();
 
   const nomeUsuario =
+    aluno?.nome ||
     usuarioAtual.user_metadata?.nome ||
     usuarioAtual.user_metadata?.full_name ||
-    aluno?.nome ||
     usuarioAtual.email.split('@')[0];
 
   const { error } = await supabaseClient
@@ -271,7 +297,7 @@ window.entrarNaSalaAtual = async function (salaId, nomeSala) {
 
   if (error) {
     console.error('Erro ao entrar na sala:', error);
-    alert('Erro ao entrar na sala.');
+    alert(`Erro ao entrar na sala: ${error.message}`);
   } else {
     alert(`Você entrou na sala "${nomeSala}" com sucesso!`);
     mudarSala({ id: salaId, nome: nomeSala });
@@ -295,7 +321,7 @@ window.sairDaSalaAtual = async function () {
 
   if (error) {
     console.error('Erro ao sair da sala:', error);
-    alert('Erro ao sair da sala.');
+    alert(`Erro ao sair da sala: ${error.message}`);
   } else {
     alert('Você saiu da sala com sucesso.');
     window.location.reload();
