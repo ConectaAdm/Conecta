@@ -7,12 +7,14 @@ const form = document.getElementById('loginForm');
 const loginErro = document.getElementById('loginErro');
 const loginSucesso = document.getElementById('loginSucesso');
 
+const PROD_URL = 'https://conecta-phi-five.vercel.app';
+
 function getRedirectBaseUrl() {
   const { origin, hostname } = window.location;
-  if (hostname === 'conecta-conectaadm.vercel.app') {
-    return 'https://conecta-phi-five.vercel.app';
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return origin;
   }
-  return origin;
+  return PROD_URL;
 }
 
 function setErro(mensagem) {
