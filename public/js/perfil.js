@@ -21,29 +21,155 @@ const byId = (id) => document.getElementById(id);
 
 
 // ---------------------------------------------------------------------------
-// Inicialização
+// Inicialização e eventos do DOM
 // ---------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
   const { data: { session }, error } = await perfilSupabase.auth.getSession();
 
-  // Sem sessão ativa: volta para o login
   if (error || !session) {
     window.location.href = '/pages/login.html';
     return;
   }
   usuarioAtual = session.user;
 
+  ligarEventosInterface();
+  await carregarPerfilBanco();
   atualizarDadosNaTela();
   carregarTagsSalvas();
+  carregarPreferenciasEPrivacidade();
 });
 
+function ligarEventosInterface() {
+  // Menu do perfil no header
+  const trigger = byId('profileMenuTrigger');
+  const menu = byId('profileMenu');
+  if (trigger && menu) {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const vaiAbrir = menu.hidden;
+      menu.hidden = !vaiAbrir;
+      trigger.setAttribute('aria-expanded', String(vaiAbrir));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !menu.contains(e.target) && !trigger.contains(e.target)) {
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // Botões de abrir e fechar modal de editar perfil
+  byId('openProfileModalBtn')?.addEventListener('click', openProfileModal);
+  byId('openProfileModalMenuBtn')?.addEventListener('click', openProfileModal);
+  byId('closeProfileModalIconBtn')?.addEventListener('click', closeProfileModal);
+  byId('cancelProfileModalBtn')?.addEventListener('click', closeProfileModal);
+
+  // Fechar modal ao clicar fora do card
+  const modal = byId('profileModal');
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeProfileModal();
+  });
+
+  // Envio do formulário de editar perfil
+  byId('editProfileForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await saveProfile();
+  });
+
+  // Tags
+  byId('addTagBtn')?.addEventListener('click', adicionarTagAoBanco);
+  byId('tagInput')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      adicionarTagAoBanco();
+    }
+  });
+
+  // Preferências
+  byId('preferencesForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const studyGoal = byId('studyGoalSelect')?.value || 'provas';
+    const groupFormat = byId('groupFormatSelect')?.value || 'online';
+
+    const { error } = await atualizarMetadados({
+      study_goal: studyGoal,
+      group_format: groupFormat
+    });
+
+    if (error) {
+      mostrarFeedback(`Erro ao salvar preferências: ${error.message}`, true);
+      return;
+    }
+    mostrarFeedback('Preferências de estudo salvas!');
+  });
+
+  // Privacidade
+  byId('privacyForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const privacy = {
+      show_in_syllabus_matches: Boolean(byId('privacyMatchSyllabus')?.checked),
+      allow_study_invites: Boolean(byId('privacyStudyInvites')?.checked),
+      hide_public_ratings: Boolean(byId('privacyHideRatings')?.checked)
+    };
+
+    const { error } = await atualizarMetadados({ privacy });
+
+    if (error) {
+      mostrarFeedback(`Erro ao salvar privacidade: ${error.message}`, true);
+      return;
+    }
+    mostrarFeedback('Configurações de privacidade salvas!');
+  });
+
+  // Logout
+  byId('logoutBtn')?.addEventListener('click', () => window.fazerLogout());
+}
+
+function mostrarFeedback(mensagem, isErro = false) {
+  const banner = byId('feedbackBanner');
+  if (!banner) {
+    alert(mensagem);
+    return;
+  }
+  banner.textContent = mensagem;
+  banner.hidden = false;
+  banner.style.color = isErro ? '#b91c1c' : '#15803d';
+}
+
 
 // ---------------------------------------------------------------------------
-// Persistência (user_metadata do Supabase Auth)
+// Persistência (Supabase Auth + tabela alunos)
 // ---------------------------------------------------------------------------
+async function carregarPerfilBanco() {
+  const { data: porId } = await perfilSupabase
+    .from('alunos')
+    .select('nome, instituicao')
+    .eq('id', usuarioAtual.id)
+    .maybeSingle();
 
-// Salva novos dados no user_metadata preservando os já existentes e,
-// se der certo, mantém o usuário local sincronizado com o servidor.
+  let aluno = porId;
+  if (!aluno) {
+    const { data: porUserId } = await perfilSupabase
+      .from('alunos')
+      .select('nome, instituicao')
+      .eq('user_id', usuarioAtual.id)
+      .maybeSingle();
+    aluno = porUserId;
+  }
+
+  if (aluno) {
+    usuarioAtual = {
+      ...usuarioAtual,
+      user_metadata: {
+        ...usuarioAtual.user_metadata,
+        full_name: usuarioAtual.user_metadata?.full_name || aluno.nome,
+        course: usuarioAtual.user_metadata?.course || aluno.instituicao
+      }
+    };
+  }
+}
+
 async function atualizarMetadados(novosDados) {
   const { data, error } = await perfilSupabase.auth.updateUser({
     data: { ...usuarioAtual.user_metadata, ...novosDados }
@@ -55,14 +181,38 @@ async function atualizarMetadados(novosDados) {
   return { error };
 }
 
+async function salvarNaTabelaAlunos(nome, curso) {
+  // Tenta atualizar/inserir usando id = usuarioAtual.id
+  const { error: erroUpdateId } = await perfilSupabase
+    .from('alunos')
+    .update({ nome, instituicao: curso })
+    .eq('id', usuarioAtual.id);
+
+  if (!erroUpdateId) return { error: null };
+
+  // Se não atualizou nenhuma linha, tenta inserir ou atualizar por user_id
+  const { error: erroUpsert } = await perfilSupabase
+    .from('alunos')
+    .upsert([{ id: usuarioAtual.id, nome, instituicao: curso }], { onConflict: 'id' });
+
+  if (!erroUpsert) return { error: null };
+
+  const { error: erroUpdateUserId } = await perfilSupabase
+    .from('alunos')
+    .update({ nome, instituicao: curso })
+    .eq('user_id', usuarioAtual.id);
+
+  return { error: erroUpdateUserId };
+}
+
 
 // ---------------------------------------------------------------------------
 // Dados do usuário na tela
 // ---------------------------------------------------------------------------
 function atualizarDadosNaTela() {
-  const metadata = usuarioAtual.user_metadata;
-  const nome = metadata?.full_name || metadata?.nome || usuarioAtual.email?.split('@')[0] || 'Usuário';
-  const curso = metadata?.course || metadata?.instituicao || CURSO_PADRAO;
+  const metadata = usuarioAtual.user_metadata || {};
+  const nome = metadata.full_name || metadata.nome || usuarioAtual.email?.split('@')[0] || 'Usuário';
+  const curso = metadata.course || metadata.instituicao || CURSO_PADRAO;
   const iniciais = nome.substring(0, 2).toUpperCase();
 
   const campos = {
@@ -80,19 +230,37 @@ function atualizarDadosNaTela() {
   });
 }
 
+function carregarPreferenciasEPrivacidade() {
+  const meta = usuarioAtual.user_metadata || {};
+  if (meta.study_goal && byId('studyGoalSelect')) {
+    byId('studyGoalSelect').value = meta.study_goal;
+  }
+  if (meta.group_format && byId('groupFormatSelect')) {
+    byId('groupFormatSelect').value = meta.group_format;
+  }
+  if (meta.privacy) {
+    if (byId('privacyMatchSyllabus') && typeof meta.privacy.show_in_syllabus_matches === 'boolean') {
+      byId('privacyMatchSyllabus').checked = meta.privacy.show_in_syllabus_matches;
+    }
+    if (byId('privacyStudyInvites') && typeof meta.privacy.allow_study_invites === 'boolean') {
+      byId('privacyStudyInvites').checked = meta.privacy.allow_study_invites;
+    }
+    if (byId('privacyHideRatings') && typeof meta.privacy.hide_public_ratings === 'boolean') {
+      byId('privacyHideRatings').checked = meta.privacy.hide_public_ratings;
+    }
+  }
+}
+
 
 // ---------------------------------------------------------------------------
 // Tags
 // ---------------------------------------------------------------------------
-
-// Carrega as tags salvas do usuário (ou as padrão) e desenha na tela
 function carregarTagsSalvas() {
   const salvas = usuarioAtual.user_metadata?.tags;
   tagsUsuario = Array.isArray(salvas) ? [...salvas] : [...TAGS_PADRAO];
   renderizarTags();
 }
 
-// Redesenha todas as tags a partir do estado (tagsUsuario)
 function renderizarTags() {
   const container = byId('tagsContainer');
   if (!container) return;
@@ -100,8 +268,6 @@ function renderizarTags() {
   tagsUsuario.forEach(criarElementoTag);
 }
 
-// Cria o elemento visual de uma tag.
-// Usa textContent (não innerHTML), então o texto digitado nunca é interpretado como HTML.
 function criarElementoTag(texto) {
   const container = byId('tagsContainer');
   if (!container) return;
@@ -125,7 +291,6 @@ async function adicionarTagAoBanco() {
   const valor = input.value.trim();
   if (!valor) return;
 
-  // Tag repetida: apenas limpa o campo
   if (tagsUsuario.includes(valor)) {
     input.value = '';
     return;
@@ -143,7 +308,6 @@ async function adicionarTagAoBanco() {
 }
 
 async function removerTagEAtualizar(texto) {
-  // Remove da tela imediatamente, guardando a lista anterior caso o salvamento falhe
   const tagsAnteriores = tagsUsuario;
   tagsUsuario = tagsUsuario.filter((tag) => tag !== texto);
   renderizarTags();
@@ -157,42 +321,37 @@ async function removerTagEAtualizar(texto) {
   }
 }
 
-function addTagFromInput() {
-  adicionarTagAoBanco();
-}
-
-function handleTagKeyPress(event) {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    adicionarTagAoBanco();
-  }
-}
-
 
 // ---------------------------------------------------------------------------
 // Menu e modal de perfil
 // ---------------------------------------------------------------------------
-function toggleProfileMenu() {
-  const menu = byId('profileMenu');
-  if (!menu) return;
-  menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-}
-
 function openProfileModal() {
   const modal = byId('profileModal');
   const menu = byId('profileMenu');
-  if (modal) modal.style.display = 'flex';
-  if (menu) menu.style.display = 'none';
+  const trigger = byId('profileMenuTrigger');
 
+  if (menu) {
+    menu.hidden = true;
+    trigger?.setAttribute('aria-expanded', 'false');
+  }
+  if (modal) {
+    modal.hidden = false;
+    modal.style.display = 'flex';
+  }
+
+  const meta = usuarioAtual.user_metadata || {};
   const inputName = byId('inputName');
   const inputCourse = byId('inputCourse');
-  if (inputName) inputName.value = usuarioAtual.user_metadata?.full_name || usuarioAtual.user_metadata?.nome || '';
-  if (inputCourse) inputCourse.value = usuarioAtual.user_metadata?.course || usuarioAtual.user_metadata?.instituicao || '';
+  if (inputName) inputName.value = meta.full_name || meta.nome || '';
+  if (inputCourse) inputCourse.value = meta.course || meta.instituicao || CURSO_PADRAO;
 }
 
 function closeProfileModal() {
   const modal = byId('profileModal');
-  if (modal) modal.style.display = 'none';
+  if (modal) {
+    modal.hidden = true;
+    modal.style.display = 'none';
+  }
 }
 
 async function saveProfile() {
@@ -206,16 +365,24 @@ async function saveProfile() {
     return;
   }
 
-  const { error } = await atualizarMetadados({ full_name: novoNome, course: novoCurso });
+  const { error: erroAuth } = await atualizarMetadados({
+    full_name: novoNome,
+    course: novoCurso
+  });
 
-  if (error) {
-    alert(`Erro ao salvar os dados: ${error.message}`);
+  if (erroAuth) {
+    alert(`Erro ao salvar no Auth: ${erroAuth.message}`);
     return;
   }
 
-  alert('Perfil atualizado com sucesso!');
+  const { error: erroAlunos } = await salvarNaTabelaAlunos(novoNome, novoCurso);
+  if (erroAlunos) {
+    console.warn('Aviso ao sincronizar tabela alunos:', erroAlunos.message);
+  }
+
   atualizarDadosNaTela();
   closeProfileModal();
+  mostrarFeedback('Perfil atualizado com sucesso!');
 }
 
 
