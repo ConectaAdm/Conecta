@@ -333,3 +333,19 @@ O CONECTA pode ser instalado como aplicativo no celular e no computador.
 | [Diagrama de relacionamento (ER)](docs/diagrama-er.md) | Modelo de dados do banco. |
 | [Diagrama de classes](docs/diagrama-classes.md) | Modelo de domínio e camadas da aplicação. |
 | [Casos de uso](docs/casos-de-uso.md) | Especificação detalhada dos casos de uso. |
+
+
+
+## 👥 Integrantes do Grupo
+
+| Nome Completo | Matrícula | Usuário GitHub |
+
+| :--- | :---: | :--- |
+
+| PEDRO DANIEL DE OLIVEIRA ALVES | 202422888 | [@pdanieldev](https://github.com) |
+| ELDER FABER FARIA COELHO       | 202422931 | [@Redle08](https://github.com) |
+| HUGO DA SILVA VICENTE          | 202422897 | [@HugoViccente91](https://github.com) |
+| LEONARDO DOS SANTOS SILVA      | 202422983 | [@ssleonardo2018](https://github.com) |
+| NATHAN DE ALMEIDA RODRIGUES    | 202422889 | [@temaki98](https://github.com) |
+| THIAGO FERREIRA MAIA           | 202422905 | [@thiagofmaia1327](https://github.com) |
+
