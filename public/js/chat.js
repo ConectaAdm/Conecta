@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     inputFile.addEventListener('change', (e) => {
       arquivoSelecionado = e.target.files[0];
       if (arquivoSelecionado) {
+         window.registrarAcaoAvaliacao?.('chat_file_selected');
+
         const textInput = document.querySelector('.chat-input-area input[type="text"]');
         if (textInput) {
           textInput.placeholder = `Arquivo anexado: ${arquivoSelecionado.name}`;
@@ -99,6 +101,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         console.error('Erro ao enviar mensagem:', err);
         alert(`Erro ao enviar mensagem: ${err.message}`);
       } else {
+        if (conteudo) {
+          window.registrarAcaoAvaliacao?.('message_sent');
+        }
+
+        if (arquivoUrl) {
+          window.registrarAcaoAvaliacao?.('chat_file_shared');
+        }
         if (input) {
           input.value = '';
           input.placeholder = 'Escreva sua dúvida ou mensagem...';
@@ -115,6 +124,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnCriarSala) {
     btnCriarSala.addEventListener('click', () => {
       document.getElementById('criarSalaModal').style.display = 'flex';
+
+      window.registrarAcaoAvaliacao?.('room_create_modal_opened');
     });
   }
 });
@@ -196,6 +207,7 @@ async function carregarSalas() {
         </div>
       `;
       item.addEventListener('click', () => {
+        window.registrarAcaoAvaliacao?.('room_selected');
         document.querySelectorAll('.chat-item').forEach((el) => el.classList.remove('active'));
         item.classList.add('active');
         mudarSala(sala);
@@ -233,6 +245,8 @@ async function salvarNovaSala() {
     console.error('Erro ao criar sala:', error);
     alert(`Erro ao criar sala: ${error.message}`);
   } else {
+    window.registrarAcaoAvaliacao?.('room_created');
+
     fecharModalSala();
     await carregarSalas();
   }
@@ -299,6 +313,7 @@ window.entrarNaSalaAtual = async function (salaId, nomeSala) {
     console.error('Erro ao entrar na sala:', error);
     alert(`Erro ao entrar na sala: ${error.message}`);
   } else {
+    window.registrarAcaoAvaliacao?.('room_joined');
     alert(`Você entrou na sala "${nomeSala}" com sucesso!`);
     mudarSala({ id: salaId, nome: nomeSala });
   }
@@ -323,6 +338,7 @@ window.sairDaSalaAtual = async function () {
     console.error('Erro ao sair da sala:', error);
     alert(`Erro ao sair da sala: ${error.message}`);
   } else {
+    await window.registrarAcaoAvaliacao?.('room_left');
     alert('Você saiu da sala com sucesso.');
     window.location.reload();
   }
@@ -504,3 +520,25 @@ function toggleProfileMenu() {
     profileMenu.classList.toggle('show');
   }
 }
+
+document.addEventListener('click', (event) => {
+  const linkArquivo = event.target.closest(
+    '.shared-materials a, .messages-container a'
+  );
+
+  if (linkArquivo) {
+    window.registrarAcaoAvaliacao?.(
+      'chat_file_access_attempted'
+    );
+  }
+
+  const botaoPomodoro = event.target.closest(
+    '.chat-main .chat-header button'
+  );
+
+  if (botaoPomodoro) {
+    window.registrarAcaoAvaliacao?.(
+      'chat_pomodoro_attempted'
+    );
+  }
+});

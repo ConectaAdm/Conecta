@@ -20,6 +20,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="CONECTA">
     <script src="/js/pwa.js" defer></script>
+    <script src="/js/testing-tracker.js" defer></script>   
 </head>
 <body>
 
@@ -40,20 +41,55 @@
 
             <!-- Menu suspenso (Dropdown) restaurado -->
             <div id="profileMenu" class="profile-dropdown">
-                <a onclick="window.location.href='/perfil'"><span class="dropdown-icon">⚙️</span> Meu Perfil</a>
-                <a onclick="alert('Configurações em desenvolvimento.')"><span class="dropdown-icon">🔒</span> Configurações</a>
+                <a data-testing-action="profile_access_clicked"
+                    onclick="window.location.href='/perfil'">
+                    <span class="dropdown-icon">⚙️</span>
+                    Meu Perfil
+                </a>
+                 <a data-testing-action="settings_attempted"
+                onclick="alert('Configurações em desenvolvimento.')">
+                    <span class="dropdown-icon">🔒</span>
+                    Configurações
+                </a>
+
                 <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0.25rem 0;">
-                <a class="logout-btn" onclick="fazerLogout()"><span class="dropdown-icon">🚪</span> Sair da Conta</a>
+
+                <a class="logout-btn"
+                data-testing-action="logout_attempted"
+                onclick="fazerLogout()">
+                    <span class="dropdown-icon">🚪</span>
+                    Sair da Conta
+                </a>
+
             </div>
         </div>
     </header>
     
     <main class="main-container">
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('inicio')">🏠 Início & Matches</button>
-            <button class="tab-btn" onclick="window.location.href='/chat'">💬 Salas de Estudo</button>
-            <button class="tab-btn" onclick="window.location.href='/materiais'">📂 Repositório de Materiais</button>
-            <button class="tab-btn" onclick="window.location.href='/pomodoro'">⏱️ Cronómetro Pomodoro</button>
+            <button class="tab-btn active"
+                data-testing-action="dashboard_home_clicked"
+                onclick="switchTab('inicio')">
+                🏠 Início & Matches
+            </button>
+
+            <button class="tab-btn"
+                data-testing-action="dashboard_chat_clicked"
+                onclick="window.location.href='/chat'">
+                💬 Salas de Estudo
+            </button>
+
+            <button class="tab-btn"
+                data-testing-action="dashboard_materials_clicked"
+                onclick="window.location.href='/materiais'">
+                📂 Repositório de Materiais
+            </button>
+
+            <button class="tab-btn"
+                data-testing-action="dashboard_pomodoro_clicked"
+                onclick="window.location.href='/pomodoro'">
+                ⏱️ Cronómetro Pomodoro
+            </button>
         </div>
 
         <div id="inicio" class="tab-content active">
@@ -67,22 +103,38 @@
                             Detectamos cruzamento de ementas entre o seu curso e outras turmas da Univassouras. Crie salas ou conecte-se com colegas que estudam os mesmos tópicos!
                         </p>
                         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                            <button class="btn-primary" onclick="window.location.href='/chat'">Ver Todas as Salas de Estudo</button>
-                            <button class="btn-outline" onclick="window.location.href='/pomodoro'">⏱️ Ir para Pomodoro</button>
+                            <button class="btn-primary"
+                                data-testing-action="dashboard_study_rooms_clicked"
+                                onclick="window.location.href='/chat'">
+                                Ver Todas as Salas de Estudo
+                            </button>
+
+                            <button class="btn-outline"
+                                data-testing-action="dashboard_pomodoro_shortcut_clicked"
+                                onclick="window.location.href='/pomodoro'">
+                                ⏱️ Ir para Pomodoro
+                            </button>
                         </div>
                     </div>
 
                     <div class="card">
                         <div class="card-header">
                             <h3>📚 Materiais Compartilhados Recentemente</h3>
-                            <button class="btn-outline" onclick="window.location.href='/materiais'">📂 Ver Todos os Materiais</button>
+                            <<button class="btn-outline"
+                                onclick="abrirTodosMateriais()">
+                                📂 Ver Todos os Materiais
+                            </button>
                         </div>
                         <div class="match-item">
                             <div class="item-info">
                                 <h4>Resumo de Herança, Interfaces e Polimorfismo.pdf</h4>
                                 <p>Enviado por Mariana • ADS (Univassouras)</p>
                             </div>
-                            <button class="btn-outline" onclick="window.location.href='/materiais'">Acessar</button>
+                            <button class="btn-outline"
+                                data-testing-action="dashboard_material_access_attempted"
+                                onclick="window.location.href='/materiais'">
+                                Acessar
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -98,7 +150,12 @@
                                     <h4>Ana Clara</h4>
                                     <p>ADS • Foco em POO / Java</p>
                                 </div>
-                                <button class="btn-primary" style="width: 100%; padding: 0.4rem; font-size: 0.8rem;" onclick="window.location.href='/chat'">Conectar / Chat</button>
+                                <button class="btn-primary"
+                                    style="width: 100%; padding: 0.4rem; font-size: 0.8rem;"
+                                    data-testing-action="dashboard_match_attempted"
+                                    onclick="window.location.href='/chat'">
+                                    Conectar / Chat
+                                </button>
                             </div>
                         </div>
                     </div>

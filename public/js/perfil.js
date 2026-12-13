@@ -49,6 +49,9 @@ function ligarEventosInterface() {
       const vaiAbrir = menu.hidden;
       menu.hidden = !vaiAbrir;
       trigger.setAttribute('aria-expanded', String(vaiAbrir));
+      if (vaiAbrir) {
+          window.registrarAcaoAvaliacao?.('profile_menu_opened');
+      }
     });
 
     document.addEventListener('click', (e) => {
@@ -102,6 +105,7 @@ function ligarEventosInterface() {
       return;
     }
     mostrarFeedback('Preferências de estudo salvas!');
+    window.registrarAcaoAvaliacao?.('profile_preferences_saved')
   });
 
   // Privacidade
@@ -120,6 +124,7 @@ function ligarEventosInterface() {
       return;
     }
     mostrarFeedback('Configurações de privacidade salvas!');
+    window.registrarAcaoAvaliacao?.('profile_privacy_saved');
   });
 
   // Logout
@@ -305,20 +310,31 @@ async function adicionarTagAoBanco() {
 
   carregarTagsSalvas();
   input.value = '';
+  window.registrarAcaoAvaliacao?.('profile_tag_added');
 }
 
 async function removerTagEAtualizar(texto) {
-  const tagsAnteriores = tagsUsuario;
-  tagsUsuario = tagsUsuario.filter((tag) => tag !== texto);
-  renderizarTags();
+    const tagsAnteriores = tagsUsuario;
 
-  const { error } = await atualizarMetadados({ tags: tagsUsuario });
+    tagsUsuario = tagsUsuario.filter(
+        (tag) => tag !== texto
+    );
 
-  if (error) {
-    tagsUsuario = tagsAnteriores;
     renderizarTags();
-    alert(`Erro ao remover tag: ${error.message}`);
-  }
+
+    const { error } = await atualizarMetadados({
+        tags: tagsUsuario
+    });
+
+    if (error) {
+        tagsUsuario = tagsAnteriores;
+        renderizarTags();
+
+        alert(`Erro ao remover tag: ${error.message}`);
+        return;
+    }
+
+    window.registrarAcaoAvaliacao?.('profile_tag_removed');
 }
 
 
@@ -337,6 +353,7 @@ function openProfileModal() {
   if (modal) {
     modal.hidden = false;
     modal.style.display = 'flex';
+    window.registrarAcaoAvaliacao?.('profile_edit_opened');
   }
 
   const meta = usuarioAtual.user_metadata || {};
@@ -351,10 +368,12 @@ function closeProfileModal() {
   if (modal) {
     modal.hidden = true;
     modal.style.display = 'none';
+    window.registrarAcaoAvaliacao?.('profile_edit_closed');
   }
 }
 
 async function saveProfile() {
+  window.registrarAcaoAvaliacao?.('profile_save_attempted');
   const inputName = byId('inputName');
   const inputCourse = byId('inputCourse');
   const novoNome = inputName ? inputName.value.trim() : '';
@@ -371,6 +390,7 @@ async function saveProfile() {
   });
 
   if (erroAuth) {
+    window.registrarAcaoAvaliacao?.('profile_save_failed');
     alert(`Erro ao salvar no Auth: ${erroAuth.message}`);
     return;
   }
@@ -383,6 +403,7 @@ async function saveProfile() {
   atualizarDadosNaTela();
   closeProfileModal();
   mostrarFeedback('Perfil atualizado com sucesso!');
+  window.registrarAcaoAvaliacao?.('profile_saved');
 }
 
 
@@ -390,6 +411,49 @@ async function saveProfile() {
 // Logout
 // ---------------------------------------------------------------------------
 window.fazerLogout = async function () {
-  await perfilSupabase.auth.signOut();
-  window.location.href = '/pages/login.html';
+    await window.registrarAcaoAvaliacao?.('profile_logout_attempted');
+
+    await perfilSupabase.auth.signOut();
+
+    window.location.href = '/pages/login.html';
 };
+
+// ==========================================
+// LOGS DE AVALIAÇÃO DE USABILIDADE - PERFIL
+// ==========================================
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    byId('studyGoalSelect')?.addEventListener('change', () => {
+        window.registrarAcaoAvaliacao?.(
+            'profile_study_goal_changed'
+        );
+    });
+
+    byId('groupFormatSelect')?.addEventListener('change', () => {
+        window.registrarAcaoAvaliacao?.(
+            'profile_group_format_changed'
+        );
+    });
+
+    const camposPrivacidade = [
+        'privacyMatchSyllabus',
+        'privacyStudyInvites',
+        'privacyHideRatings'
+    ];
+
+    camposPrivacidade.forEach((id) => {
+        byId(id)?.addEventListener('change', () => {
+            window.registrarAcaoAvaliacao?.(
+                'profile_privacy_changed'
+            );
+        });
+    });
+
+    byId('openSettingsBtn')?.addEventListener('click', () => {
+        window.registrarAcaoAvaliacao?.(
+            'profile_settings_attempted'
+        );
+    });
+
+});

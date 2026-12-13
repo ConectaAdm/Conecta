@@ -12,6 +12,8 @@ function openModal() {
   if (modal) {
     modal.hidden = false;
     modal.style.display = 'flex';
+
+    window.registrarAcaoAvaliacao?.('upload_modal_opened');
   }
 }
 
@@ -20,6 +22,8 @@ function closeModal() {
   if (modal) {
     modal.hidden = true;
     modal.style.display = 'none';
+
+    window.registrarAcaoAvaliacao?.('upload_modal_closed');
   }
 }
 
@@ -79,6 +83,70 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   usuarioAtualMateriais = session.user;
   atualizarHeaderMateriais(usuarioAtualMateriais);
+  
+  // ==========================================
+  // LOGS DE AVALIAÇÃO - REPOSITÓRIO DE MATERIAIS
+  // ==========================================
+
+  // Registrar tentativa de pesquisa
+  const campoBusca = document.querySelector(
+    '.search-input-wrapper input'
+  );
+
+  let tempoBusca;
+
+  campoBusca?.addEventListener('input', () => {
+    clearTimeout(tempoBusca);
+
+    tempoBusca = setTimeout(() => {
+      if (campoBusca.value.trim().length > 0) {
+        window.registrarAcaoAvaliacao?.(
+          'material_search_attempted'
+        );
+      }
+    }, 1000);
+  });
+
+  // Registrar alteração dos filtros
+  document.querySelectorAll('.filter-select').forEach(filtro => {
+    filtro.addEventListener('change', () => {
+      window.registrarAcaoAvaliacao?.(
+        'material_filter_changed'
+      );
+    });
+  });
+
+  // Registrar seleção de arquivo
+  document.getElementById('modalFileInput')
+    ?.addEventListener('change', (event) => {
+      if (event.target.files.length > 0) {
+        window.registrarAcaoAvaliacao?.(
+          'material_file_selected'
+        );
+      }
+    });
+
+  // Registrar tentativa de publicação
+  document.querySelector('#uploadModal .modal-form')
+    ?.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      window.registrarAcaoAvaliacao?.(
+        'material_upload_attempted'
+      );
+    });
+
+  // Registrar tentativa de download
+  document.querySelectorAll('.material-card-footer button')
+    .forEach(botao => {
+      botao.addEventListener('click', () => {
+        window.registrarAcaoAvaliacao?.(
+          'material_download_attempted'
+        );
+      });
+    });
+
+  // FIM DOS LOGS DE AVALIAÇÃO
 
   document.getElementById('openUploadModalBtn')?.addEventListener('click', openModal);
   document.getElementById('closeUploadModalBtn')?.addEventListener('click', closeModal);

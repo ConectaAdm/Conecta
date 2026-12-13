@@ -16,6 +16,9 @@ const PAGES_DIR = path.join(PUBLIC_DIR, 'pages');
 
 // Segurança: não expõe o header "X-Powered-By: Express"
 app.disable('x-powered-by');
+const testingRoutes = require('./src/testing/testing.routes');
+
+app.use('/api/testing', testingRoutes);
 
 
 // ---------------------------------------------------------------------------
@@ -63,7 +66,9 @@ const pages = {
     '/chat': 'chat.html',             // Chat de conversas
     '/materiais': 'materiais.html',   // Materiais de estudo ou conteúdo
     '/pomodoro': 'pomodoro.html',     // Ferramenta de produtividade Pomodoro
-    '/perfil': 'perfil.html'          // Perfil do usuário
+    '/perfil': 'perfil.html',
+    '/avaliacao': 'avaliacao.html',
+    '/feedback': 'feedback.html',         // Perfil do usuário
 };
 
 Object.entries(pages).forEach(([route, file]) => {

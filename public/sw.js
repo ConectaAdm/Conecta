@@ -8,7 +8,7 @@
 // IMPORTANTE: sempre que alterar arquivos de CSS/JS/HTML e quiser
 // que os usuários recebam a versão nova, aumente o número abaixo.
 // =============================================================
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v21';
 const STATIC_CACHE = `conecta-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `conecta-runtime-${CACHE_VERSION}`;
 
@@ -73,6 +73,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  // Não interceptar requisições da API
+  if (url.pathname.startsWith('/api/')) return;
 
   // Requisições de outros domínios (Supabase, CDN) não são interceptadas:
   // dados de usuário e autenticação precisam sempre vir atualizados do servidor.

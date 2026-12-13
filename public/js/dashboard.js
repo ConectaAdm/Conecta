@@ -9,8 +9,13 @@ let usuarioAtual = null;
 
 window.toggleProfileMenu = function() {
   const profileMenu = document.getElementById('profileMenu');
+
   if (profileMenu) {
     profileMenu.classList.toggle('show');
+
+    if (profileMenu.classList.contains('show')) {
+      window.registrarAcaoAvaliacao?.('profile_menu_opened');
+    }
   }
 };
 
@@ -180,3 +185,29 @@ async function carregarDadosUsuario() {
     console.error('Erro ao carregar os dados do perfil:', err);
   }
 }
+
+// ==========================================
+// LOGS DE AVALIAÇÃO DE USABILIDADE
+// ==========================================
+
+document.addEventListener('click', (event) => {
+  const elemento = event.target.closest(
+    '[data-testing-action]'
+  );
+
+  if (!elemento) return;
+
+  const acao = elemento.dataset.testingAction;
+
+  if (acao) {
+    window.registrarAcaoAvaliacao?.(acao);
+  }
+}, true);
+
+window.abrirTodosMateriais = async function () {
+    await window.registrarAcaoAvaliacao?.(
+        'dashboard_all_materials_clicked'
+    );
+
+    window.location.href = '/materiais';
+};
