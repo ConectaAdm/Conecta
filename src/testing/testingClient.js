@@ -1,15 +1,16 @@
-
 const { createClient } = require('@supabase/supabase-js');
 
 // Credenciais do Supabase de avaliação
 const url = process.env.TESTING_SUPABASE_URL;
 const key = process.env.TESTING_SUPABASE_KEY;
 
-// Verifica se as credenciais foram configuradas
-if (!url || !key) {
-    throw new Error(
-        'Credenciais do Supabase de avaliação não configuradas.'
-    );
+// Verifica individualmente as credenciais
+if (!url) {
+    throw new Error('TESTING_SUPABASE_URL não configurada.');
+}
+
+if (!key) {
+    throw new Error('TESTING_SUPABASE_KEY não configurada.');
 }
 
 // Cria a conexão com o banco de avaliação
