@@ -1,0 +1,179 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 750px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+.logo {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    margin: 0 auto 25px;
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a8a;
+    font-size: 28px;
+}
+
+.subtitulo {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.card {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+    color: #1e3a8a;
+    font-size: 20px;
+}
+
+p {
+    line-height: 1.6;
+}
+
+.consentimento {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 25px 0;
+    cursor: pointer;
+}
+
+.consentimento input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+#mensagem {
+    text-align: center;
+    color: #15803d;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 10px auto;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+}
+
+
+/* Identificação do participante */
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.campo label {
+    font-size: 15px;
+    font-weight: bold;
+    color: #1e293b;
+}
+
+.campo input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    background-color: #f8fafc;
+}
+
+.campo input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.campo input:disabled {
+    background-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+#mensagem.erro {
+    color: #dc2626;
+}
+
+#mensagem.sucesso {
+    color: #15803d;
+}
+
+
+/* Roteiro de avaliação */
+.roteiro-avaliacao {
+    background-color: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.roteiro-avaliacao h2 { margin: 0 0 10px; }
+.roteiro-tempo { color: #475569; font-size: 14px; margin: 0 0 16px; }
+.roteiro-avaliacao ol { padding-left: 24px; margin: 0; }
+.roteiro-avaliacao li { padding-left: 4px; margin-bottom: 12px; line-height: 1.6; }
+.roteiro-avaliacao li::marker { color: #1e3a8a; font-weight: bold; }
+.roteiro-orientacao { border-top: 1px solid #bfdbfe; padding-top: 14px; margin: 16px 0 0; font-size: 14px; }
+
+@media (max-width: 600px) {
+    .roteiro-avaliacao { padding: 15px; }
+}

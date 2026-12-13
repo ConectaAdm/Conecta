@@ -260,3 +260,14 @@ body {
     font-size: 16px; /* Previne zoom automático indesejado no iOS */
   }
 }
+
+/* Correção da visibilidade do menu do Perfil */
+
+#profileMenu[hidden] {
+    display: none !important;
+}
+
+#profileMenu:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+}

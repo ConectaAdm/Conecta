@@ -124,6 +124,9 @@ function updateDisplay() {
 }
 
 function toggleTimer() {
+  window.registrarAcaoAvaliacao?.(
+    isRunning ? 'timer_paused' : 'timer_started'
+);
   const startBtn = document.getElementById('start-btn');
   if (isRunning) {
     clearInterval(timer);
@@ -140,6 +143,8 @@ function toggleTimer() {
         clearInterval(timer);
         isRunning = false;
         if (startBtn) startBtn.textContent = 'Iniciar';
+        window.registrarAcaoAvaliacao?.('timer_completed');
+        
         
         if (currentMode === 'foco') {
           completedCycles++;
@@ -154,6 +159,7 @@ function toggleTimer() {
 }
 
 function resetTimer() {
+  window.registrarAcaoAvaliacao?.('timer_reset');
   clearInterval(timer);
   isRunning = false;
   if (currentMode === 'foco') timeLeft = 25 * 60;
@@ -165,6 +171,16 @@ function resetTimer() {
 }
 
 function setMode(mode, minutes, event) {
+  const acoesModo = {
+    'foco': 'mode_focus',
+    'pausa-curta': 'mode_short_break',
+    'pausa-longa': 'mode_long_break'
+};
+
+if (acoesModo[mode]) {
+    window.registrarAcaoAvaliacao?.(acoesModo[mode]);
+}
+  
   document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
   if (event && event.currentTarget) event.currentTarget.classList.add('active');
 
@@ -196,6 +212,7 @@ function updateCyclesUI() {
 }
 
 function setSound(tipo, event) {
+  window.registrarAcaoAvaliacao?.('sound_changed');
   document.querySelectorAll('.sound-btn').forEach(btn => btn.classList.remove('active'));
   if (event && event.currentTarget) event.currentTarget.classList.add('active');
 

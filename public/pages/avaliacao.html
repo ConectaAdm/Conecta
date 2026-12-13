@@ -1,0 +1,115 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação de Usabilidade | Conecta</title>
+    <link rel="stylesheet" href="/css/avaliacao.css">
+    <script src="/js/avaliacao.js" defer></script>
+</head>
+<body>
+
+    <main class="container">
+
+        <img
+            src="/assets/CONECTA-LOGO.png"
+            alt="Logo Conecta"
+            class="logo"
+        >
+
+        <h1>Avaliação de Usabilidade</h1>
+
+        <p class="subtitulo">
+            Ajude-nos a melhorar a plataforma Conecta.
+        </p>
+
+        <section class="card">
+
+            <h2>Sobre o teste</h2>
+
+            <p>
+                Esta avaliação tem finalidade acadêmica
+                e busca identificar dificuldades e
+                oportunidades de melhoria na plataforma.
+            </p>
+
+            <section class="roteiro-avaliacao" aria-labelledby="titulo-roteiro">
+                <h2 id="titulo-roteiro">Roteiro de avaliação</h2>
+                <p class="roteiro-tempo">Tempo estimado: 10 a 15 minutos.</p>
+                <ol>
+                    <li><strong>Login:</strong> Entre na plataforma com a conta disponibilizada para o teste.</li>
+                    <li><strong>Dashboard:</strong> Explore a página inicial e seus atalhos.</li>
+                    <li><strong>Chat:</strong> Acesse uma sala de estudos de teste e envie uma mensagem de teste.</li>
+                    <li><strong>Materiais:</strong> Explore os materiais disponíveis e os filtros.</li>
+                    <li><strong>Pomodoro:</strong> Inicie, pause e reinicie o temporizador.</li>
+                    <li><strong>Perfil:</strong> Visualize seu perfil e explore as opções disponíveis.</li>
+                    <li><strong>Feedback:</strong> Clique em Finalizar avaliação e responda ao questionário.</li>
+                </ol>
+                <p class="roteiro-orientacao">Não existem respostas certas ou erradas. Estamos avaliando a plataforma, não você. Caso encontre dificuldades, informe no feedback. Utilize apenas dados de teste e permaneça na mesma aba durante a avaliação.</p>
+            </section>
+
+            <h2>Identificação do participante</h2>
+
+            <div class="campo">
+                <label for="participantName">
+                    Nome completo
+                </label>
+
+                <input
+                    type="text"
+                    id="participantName"
+                    placeholder="Digite seu nome completo"
+                    maxlength="150"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <h2>Termo de consentimento</h2>
+
+            <p>
+                A participação é voluntária. Durante o teste,
+                poderão ser registrados dados de navegação,
+                tempo de utilização, interações com as
+                funcionalidades e respostas ao questionário.
+            </p>
+
+            <p>
+                Seu nome será associado ao código de participante,
+                aos registros de utilização e às respostas do
+                questionário para fins de avaliação acadêmica.
+            </p>
+
+            <p>
+                Não serão coletadas senhas ou mensagens privadas
+                pelo módulo de avaliação.
+            </p>
+
+            <p>
+                Você poderá interromper sua participação
+                a qualquer momento.
+            </p>
+
+            <label class="consentimento">
+                <input type="checkbox" id="consentimento">
+                Li e concordo em participar da avaliação.
+            </label>
+
+            <button id="iniciarTeste" disabled>
+                Iniciar avaliação
+            </button>
+
+            <p id="mensagem" role="status"></p>
+
+        </section>
+
+        <footer>
+            Conecta — Avaliação acadêmica de usabilidade
+        </footer>
+
+    </main>
+
+</body>
+</html>

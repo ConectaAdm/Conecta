@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Feedback de Usabilidade | Conecta</title>
+
+    <link rel="stylesheet" href="/css/avaliacao.css">
+    <link rel="stylesheet" href="/css/feedback.css">
+
+    <script src="/js/feedback.js" defer></script>
+</head>
+<body>
+
+    <main class="container">
+
+        <img
+            src="/assets/CONECTA-LOGO.png"
+            alt="Logo Conecta"
+            class="logo"
+        >
+
+        <h1>Feedback de Usabilidade</h1>
+
+        <p class="subtitulo">
+            Conte-nos como foi sua experiência com o Conecta.
+        </p>
+
+        <section class="card">
+
+            <div id="sessaoInvalida" hidden>
+                <h2>Avaliação indisponível</h2>
+
+                <p>
+                    Nenhuma sessão de avaliação ativa foi encontrada.
+                </p>
+
+                <a href="/avaliacao" class="link-voltar">
+                    Ir para a página de avaliação
+                </a>
+            </div>
+
+            <form id="feedbackForm" hidden>
+
+                <h2>Avalie sua experiência</h2>
+
+                <p>
+                    Selecione uma nota de 1 a 5 para cada
+                    um dos critérios abaixo.
+                </p>
+
+                <div class="legenda-notas">
+                    <span>1 — Muito ruim</span>
+                    <span>2 — Ruim</span>
+                    <span>3 — Regular</span>
+                    <span>4 — Bom</span>
+                    <span>5 — Excelente</span>
+                </div>
+
+                <div id="perguntas"></div>
+
+                <h2>Comentários sobre a experiência</h2>
+
+                <div class="campo">
+                    <label for="difficulties">
+                        Quais dificuldades você encontrou?
+                    </label>
+
+                    <textarea
+                        id="difficulties"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Descreva as dificuldades encontradas..."
+                    ></textarea>
+                </div>
+
+                <div class="campo">
+                    <label for="suggestions">
+                        Quais melhorias você sugere?
+                    </label>
+
+                    <textarea
+                        id="suggestions"
+                        rows="4"
+                        maxlength="1000"
+                        placeholder="Deixe suas sugestões..."
+                    ></textarea>
+                </div>
+
+                <p class="aviso-privacidade">
+                    Não inclua senhas, mensagens privadas ou
+                    informações pessoais de terceiros nos comentários.
+                </p>
+
+                <p class="aviso-finalizacao">
+                    Ao enviar o feedback, sua avaliação será
+                    encerrada e os registros de utilização
+                    deixarão de ser coletados.
+                </p>
+
+                <button type="submit" id="enviarFeedback">
+                    Finalizar avaliação
+                </button>
+
+                <button type="button" id="interromperFeedback">
+                    Interromper participação
+                </button>
+
+                <p id="mensagem" role="status"></p>
+
+                <a href="/dashboard" class="link-voltar">
+                    Voltar para o Conecta
+                </a>
+
+            </form>
+
+            <div id="feedbackInterrompido" hidden>
+                <h2>Participação interrompida</h2>
+                <p>Nenhum feedback foi enviado nesta interrupção.</p>
+                <p>Você pode continuar utilizando o Conecta sem o monitoramento da avaliação.</p>
+                <a href="/dashboard" class="link-voltar">Voltar para o Conecta</a>
+            </div>
+
+            <div id="feedbackConcluido" hidden>
+
+                <div class="icone-sucesso">✓</div>
+
+                <h2>Avaliação concluída!</h2>
+
+                <p>
+                    Seu feedback foi registrado com sucesso.
+                </p>
+
+                <p>
+                    Obrigado por contribuir com a melhoria
+                    da plataforma Conecta.
+                </p>
+
+                <p>
+                    Sua participação foi encerrada.
+                </p>
+
+                <a href="/dashboard" class="link-voltar">
+                    Voltar para o Conecta
+                </a>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Conecta — Avaliação acadêmica de usabilidade
+        </footer>
+
+    </main>
+
+</body>
+</html>

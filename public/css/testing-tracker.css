@@ -1,0 +1,143 @@
+/* Painel flutuante de avaliação */
+
+#conecta-avaliacao-painel {
+    position: fixed;
+    bottom: 85px;
+    right: 24px;
+    z-index: 9999;
+
+    width: 280px;
+    max-width: calc(100vw - 32px);
+
+    padding: 16px;
+    border-radius: 12px;
+
+    background-color: #1e3a8a;
+    color: #ffffff;
+
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+}
+
+#conecta-avaliacao-painel[hidden] {
+    display: none !important;
+}
+
+/* Status da avaliação */
+
+#conecta-avaliacao-painel .avaliacao-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+#conecta-avaliacao-painel .avaliacao-indicador {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+
+    background-color: #4ade80;
+    border-radius: 50%;
+}
+
+/* Indicador de interrupção pendente */
+
+#conecta-avaliacao-painel.avaliacao-pendente
+.avaliacao-indicador {
+    background-color: #fbbf24;
+}
+
+/* Descrição */
+
+#conecta-avaliacao-painel .avaliacao-descricao {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    margin: 0 0 12px;
+}
+
+/* Configuração compartilhada dos botões */
+
+#conecta-avaliacao-finalizar,
+#conecta-avaliacao-interromper {
+    display: block;
+    width: 100%;
+
+    padding: 12px;
+    border-radius: 8px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+
+    box-sizing: border-box;
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+/* Botão de finalizar */
+
+#conecta-avaliacao-finalizar {
+    border: none;
+    background-color: #2563eb;
+}
+
+#conecta-avaliacao-finalizar:hover:not(:disabled) {
+    background-color: #1d4ed8;
+}
+
+/* Botão de interromper */
+
+#conecta-avaliacao-interromper {
+    margin-top: 8px;
+
+    border: 1px solid #fca5a5;
+    background-color: transparent;
+}
+
+#conecta-avaliacao-interromper:hover:not(:disabled) {
+    background-color: #991b1b;
+}
+
+/* Acessibilidade */
+
+#conecta-avaliacao-finalizar:focus-visible,
+#conecta-avaliacao-interromper:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+/* Botões desabilitados */
+
+#conecta-avaliacao-finalizar:disabled,
+#conecta-avaliacao-interromper:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+
+    #conecta-avaliacao-painel {
+        bottom: 80px;
+        right: 16px;
+        width: 250px;
+        padding: 12px;
+    }
+
+    #conecta-avaliacao-finalizar,
+    #conecta-avaliacao-interromper {
+        font-size: 13px;
+        padding: 10px;
+    }
+}
