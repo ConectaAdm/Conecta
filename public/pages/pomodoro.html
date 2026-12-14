@@ -14,6 +14,7 @@
 
   <!-- SDK do Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/aviso.js"></script>
 
   <!-- Importa o JS do pomodoro -->
   <script type="module" src="../js/pomodoro.js" defer></script>
@@ -57,7 +58,7 @@
       <!-- Menu de perfil idêntico ao modelo de referência -->
       <div id="profileMenu" class="profile-dropdown">
         <a onclick="window.location.href='/perfil'"><span class="dropdown-icon">⚙️</span> Meu Perfil</a>
-        <a onclick="alert('Configurações em desenvolvimento.')"><span class="dropdown-icon">🔒</span> Configurações</a>
+        <a onclick="mostrarAviso('Configurações ainda estão em desenvolvimento.', 'info')"><span class="dropdown-icon">🔒</span> Configurações</a>
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0.25rem 0;">
         <a class="logout-btn" onclick="fazerLogout()"><span class="dropdown-icon">🚪</span> Sair da Conta</a>
       </div>

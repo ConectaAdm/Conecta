@@ -11,6 +11,7 @@
 
   <!-- SDK do Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/aviso.js"></script>
   <!-- Auth guard e PWA -->
   <script src="/js/auth-guard.js"></script>
   <script src="/js/pwa.js" defer></script>
@@ -90,26 +91,27 @@
     <div class="search-filter-bar">
       <div class="search-input-wrapper">
         <span class="search-icon">🔍</span>
-        <input type="text" placeholder="Buscar por disciplina, resumo, professor ou tópico...">
+        <input type="search" id="buscaMateriais" aria-label="Buscar materiais" placeholder="Buscar por disciplina, resumo, professor ou tópico...">
       </div>
 
       <div class="filters-wrapper">
-        <select class="filter-select">
+        <select class="filter-select" id="filtroDisciplina" aria-label="Disciplina">
           <option value="">Todas as Disciplinas</option>
           <option value="poo">Programação Orientada a Objetos</option>
           <option value="calculo2">Cálculo II</option>
           <option value="direito">Direito Constitucional</option>
+          <option value="estrutura">Estrutura de Dados</option>
         </select>
 
-        <select class="filter-select">
-          <option value="">Tipo de Conteúdo</option>
+        <select class="filter-select" id="filtroTipo" aria-label="Tipo de conteúdo">
+          <option value="">Todos os tipos</option>
           <option value="resumo">Resumo / Anotação</option>
           <option value="prova">Prova Antiga</option>
           <option value="exercicio">Lista de Exercícios</option>
         </select>
 
-        <select class="filter-select">
-          <option value="">Instituição</option>
+        <select class="filter-select" id="filtroInstituicao" aria-label="Instituição">
+          <option value="">Todas as instituições</option>
           <option value="univassouras">Univassouras</option>
           <option value="ufrj">UFRJ</option>
           <option value="usp">USP</option>
@@ -119,7 +121,7 @@
 
     <div class="materials-grid">
 
-      <div class="material-card">
+      <div class="material-card" data-disciplina="poo" data-tipo="resumo" data-instituicao="univassouras">
         <div class="material-card-header">
           <span class="file-tag pdf">PDF</span>
           <span class="institution-tag">Univassouras</span>
@@ -134,11 +136,11 @@
           </div>
         </div>
         <div class="material-card-footer">
-          <button type="button" class="btn btn-secondary btn-full">Baixar Arquivo</button>
+          <a class="btn btn-secondary btn-full" href="/materiais/exemplos/resumo-heranca-interfaces-polimorfismo.pdf" download>Baixar Arquivo</a>
         </div>
       </div>
 
-      <div class="material-card">
+      <div class="material-card" data-disciplina="calculo2" data-tipo="exercicio" data-instituicao="ufrj">
         <div class="material-card-header">
           <span class="file-tag pdf">PDF</span>
           <span class="institution-tag">UFRJ</span>
@@ -153,13 +155,13 @@
           </div>
         </div>
         <div class="material-card-footer">
-          <button type="button" class="btn btn-secondary btn-full">Baixar Arquivo</button>
+          <a class="btn btn-secondary btn-full" href="/materiais/exemplos/gabarito-lista-3-integrais-duplas-triplas.pdf" download>Baixar Arquivo</a>
         </div>
       </div>
 
-      <div class="material-card">
+      <div class="material-card" data-disciplina="direito" data-tipo="resumo" data-instituicao="usp">
         <div class="material-card-header">
-          <span class="file-tag docx">DOCX</span>
+          <span class="file-tag pdf">PDF</span>
           <span class="institution-tag">USP</span>
         </div>
         <h3>Esquema Visual - Controle de Constitucionalidade</h3>
@@ -172,11 +174,11 @@
           </div>
         </div>
         <div class="material-card-footer">
-          <button type="button" class="btn btn-secondary btn-full">Baixar Arquivo</button>
+          <a class="btn btn-secondary btn-full" href="/materiais/exemplos/esquema-controle-de-constitucionalidade.pdf" download>Baixar Arquivo</a>
         </div>
       </div>
 
-      <div class="material-card">
+      <div class="material-card" data-disciplina="estrutura" data-tipo="prova" data-instituicao="univassouras">
         <div class="material-card-header">
           <span class="file-tag pdf">PDF</span>
           <span class="institution-tag">Univassouras</span>
@@ -191,11 +193,15 @@
           </div>
         </div>
         <div class="material-card-footer">
-          <button type="button" class="btn btn-secondary btn-full">Baixar Arquivo</button>
+          <a class="btn btn-secondary btn-full" href="/materiais/exemplos/prova-a1-estrutura-de-dados-corrigida.pdf" download>Baixar Arquivo</a>
         </div>
       </div>
 
     </div>
+
+    <p id="semResultados" class="no-results" role="status" hidden>
+      Nenhum material encontrado. Tente outra palavra ou limpe os filtros.
+    </p>
   </main>
 
   <div class="modal-overlay" id="uploadModal" hidden>

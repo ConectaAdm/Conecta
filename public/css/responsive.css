@@ -472,3 +472,53 @@ img {
     font-size: 0.75rem;
   }
 }
+
+/* ==========================================================
+   Avisos na página (js/aviso.js) — substituem o alert()
+   ========================================================== */
+.aviso-area {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(92vw, 420px);
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #0f172a;
+  background: #ecfdf5;
+  border-left: 5px solid #16a34a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+}
+
+.aviso-erro { background: #fef2f2; border-left-color: #dc2626; }
+.aviso-info { background: #eff6ff; border-left-color: #2563eb; }
+
+.aviso-fechar {
+  border: none;
+  background: transparent;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Setinha mostrando que o nome/foto do usuário abre um menu */
+.user-avatar-wrapper::after {
+  content: "▾";
+  margin-left: 0.35rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}

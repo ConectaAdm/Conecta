@@ -8,6 +8,7 @@
     <!-- Responsividade (celular/tablet): deve ser o último CSS --> 
     <link rel="stylesheet" href="/css/responsive.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/aviso.js"></script>
     <script type="module" src="../js/cadastro.js" defer></script>
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json">
@@ -42,8 +43,31 @@
             </div>
 
             <div class="input-group">
+                <label for="curso">Curso</label>
+                <input type="text" id="curso" name="curso" placeholder="Ex: Pedagogia, Direito, Administração..." required>
+            </div>
+
+            <div class="input-group">
+                <label for="periodo">Período</label>
+                <select id="periodo" name="periodo" required>
+                    <option value="">Selecione...</option>
+                    <option value="1">1º período</option>
+                    <option value="2">2º período</option>
+                    <option value="3">3º período</option>
+                    <option value="4">4º período</option>
+                    <option value="5">5º período</option>
+                    <option value="6">6º período</option>
+                    <option value="7">7º período</option>
+                    <option value="8">8º período</option>
+                    <option value="9">9º período</option>
+                    <option value="10">10º período</option>
+                </select>
+            </div>
+
+            <div class="input-group">
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" name="senha" placeholder="••••••••" required>
+                <input type="password" id="senha" name="senha" placeholder="••••••••" minlength="6" aria-describedby="dicaSenha" required>
+                <small id="dicaSenha">Mínimo de 6 caracteres.</small>
             </div>
 
             <button type="submit" class="btn btn-primary">Criar Conta</button>

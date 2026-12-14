@@ -9,6 +9,7 @@
   <!-- Responsividade (celular/tablet): deve ser o último CSS --> 
   <link rel="stylesheet" href="/css/responsive.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/js/aviso.js"></script>
   <script src="/js/auth-guard.js"></script>
   <script src="../js/chat.js" defer></script>
     <!-- PWA -->
@@ -47,7 +48,7 @@
 
       <div id="profileMenu" class="profile-dropdown">
         <a onclick="window.location.href='/perfil'"><span class="dropdown-icon">⚙️</span> Meu Perfil</a>
-        <a onclick="alert('Configurações em desenvolvimento.')"><span class="dropdown-icon">🔒</span> Configurações</a>
+        <a onclick="mostrarAviso('Configurações ainda estão em desenvolvimento.', 'info')"><span class="dropdown-icon">🔒</span> Configurações</a>
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0.25rem 0;">
         <a class="logout-btn" onclick="fazerLogout()"><span class="dropdown-icon">🚪</span> Sair da Conta</a>
       </div>
@@ -59,7 +60,7 @@
     <aside class="chat-sidebar">
       <div class="sidebar-header">
         <h3>Minhas Salas</h3>
-        <button class="btn btn-secondary btn-sm">+ Criar</button>
+        <button class="btn btn-secondary btn-sm">+ Criar sala</button>
       </div>
       <div class="chat-list">
         <!-- As salas reais criadas no Supabase serão carregadas aqui dinamicamente -->
@@ -125,7 +126,7 @@
         <input type="text" id="inputNomeSala" placeholder="Ex: Algoritmos e Estruturas de Dados">
       </div>
       <div style="display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.8rem;">
-        <label style="font-size: 0.85rem; font-weight: 600;">Tópico / Ementa:</label>
+        <label style="font-size: 0.85rem; font-weight: 600;">Assunto que vão estudar (opcional):</label>
         <input type="text" id="inputTopicoSala" placeholder="Ex: Árvores Binárias e Grafos">
       </div>
       <div style="display: flex; gap: 0.5rem;">

@@ -27,6 +27,32 @@ function closeModal() {
   }
 }
 
+// Remove acentos e maiúsculas para "calculo" encontrar "Cálculo II"
+function normalizar(texto) {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function filtrarMateriais() {
+  const busca = normalizar(document.getElementById('buscaMateriais')?.value.trim() || '');
+  const disciplina = document.getElementById('filtroDisciplina')?.value || '';
+  const tipo = document.getElementById('filtroTipo')?.value || '';
+  const instituicao = document.getElementById('filtroInstituicao')?.value || '';
+  let visiveis = 0;
+
+  document.querySelectorAll('.material-card').forEach(card => {
+    const mostrar =
+      (!busca || normalizar(card.textContent).includes(busca)) &&
+      (!disciplina || card.dataset.disciplina === disciplina) &&
+      (!tipo || card.dataset.tipo === tipo) &&
+      (!instituicao || card.dataset.instituicao === instituicao);
+    card.hidden = !mostrar;
+    if (mostrar) visiveis++;
+  });
+
+  const aviso = document.getElementById('semResultados');
+  if (aviso) aviso.hidden = visiveis > 0;
+}
+
 function openProfileModal() {
   const modal = document.getElementById('profileModal');
   const menu = document.getElementById('profileMenu');
@@ -44,7 +70,7 @@ function openProfileModal() {
       nameInput.value = meta.full_name || meta.nome || usuarioAtualMateriais.email?.split('@')[0] || '';
     }
     if (courseInput) {
-      courseInput.value = meta.course || meta.instituicao || 'Estudante';
+      courseInput.value = meta.course || '';
     }
     modal.hidden = false;
     modal.style.display = 'flex';
@@ -89,9 +115,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ==========================================
 
   // Registrar tentativa de pesquisa
-  const campoBusca = document.querySelector(
-    '.search-input-wrapper input'
-  );
+  const campoBusca = document.getElementById('buscaMateriais');
+
+  campoBusca?.addEventListener('input', filtrarMateriais);
+  document.querySelectorAll('.filter-select')
+    .forEach(filtro => filtro.addEventListener('change', filtrarMateriais));
 
   let tempoBusca;
 
@@ -134,10 +162,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       window.registrarAcaoAvaliacao?.(
         'material_upload_attempted'
       );
+      // shortcut: envio ainda não grava no Supabase, implementar com tabela + Storage (UC08)
+      closeModal();
+      mostrarAviso('O envio de materiais ainda está em desenvolvimento. Por enquanto, compartilhe o arquivo dentro de uma sala de estudos.', 'info');
     });
 
   // Registrar tentativa de download
-  document.querySelectorAll('.material-card-footer button')
+  document.querySelectorAll('.material-card-footer a')
     .forEach(botao => {
       botao.addEventListener('click', () => {
         window.registrarAcaoAvaliacao?.(
@@ -179,7 +210,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('openProfileModalMenuBtn')?.addEventListener('click', openProfileModal);
   document.getElementById('cancelProfileModalBtn')?.addEventListener('click', closeProfileModal);
   document.getElementById('openSettingsBtn')?.addEventListener('click', () => {
-    alert('Configurações em desenvolvimento.');
+    mostrarAviso('Configurações ainda estão em desenvolvimento.', 'info');
   });
 
   document.getElementById('logoutBtn')?.addEventListener('click', async () => {
@@ -202,7 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     if (errAuth) {
-      alert(`Erro ao salvar perfil: ${errAuth.message}`);
+      mostrarAviso(`Não foi possível salvar o perfil. ${traduzirErro(errAuth.message)}`, 'erro');
       return;
     }
 
@@ -211,6 +242,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     atualizarHeaderMateriais(usuarioAtualMateriais);
     closeProfileModal();
-    alert('Perfil atualizado com sucesso!');
+    mostrarAviso('Perfil atualizado com sucesso!');
   });
 });

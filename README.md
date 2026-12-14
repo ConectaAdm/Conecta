@@ -49,7 +49,7 @@ Legenda: ✅ disponível · 🚧 em desenvolvimento / planejado
 | Status | Funcionalidade | Descrição |
 |:---:|---|---|
 | 🚧 | **Publicar material** | Upload de PDFs, resumos, listas de exercícios ou links, com título, disciplina e tipo. |
-| 🚧 | **Biblioteca de materiais** | Busca por disciplina, tipo ou palavra-chave, com visualização e download. |
+| 🚧 | **Biblioteca de materiais** | Busca, filtros e download funcionando com materiais de exemplo; listagem a partir do banco ainda em desenvolvimento. |
 | 🚧 | **Materiais por grupo** | Materiais podem ser vinculados a um grupo ou ficar públicos. |
 
 ### Networking

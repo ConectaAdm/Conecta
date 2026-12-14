@@ -9,8 +9,6 @@ const perfilSupabase =
   );
 
 // Valores padrão exibidos quando o usuário ainda não preencheu o perfil
-const CURSO_PADRAO = 'Eng. Software • 4º P.';
-const TAGS_PADRAO = ['POO', 'Back-end', 'Estrutura de Dados'];
 
 // Estado da página
 let usuarioAtual = null;
@@ -134,7 +132,7 @@ function ligarEventosInterface() {
 function mostrarFeedback(mensagem, isErro = false) {
   const banner = byId('feedbackBanner');
   if (!banner) {
-    alert(mensagem);
+    mostrarAviso(mensagem, isErro ? 'erro' : 'sucesso');
     return;
   }
   banner.textContent = mensagem;
@@ -186,11 +184,12 @@ async function atualizarMetadados(novosDados) {
   return { error };
 }
 
-async function salvarNaTabelaAlunos(nome, curso) {
+// O curso fica só no user_metadata: a coluna 'instituicao' guarda a faculdade e não pode ser sobrescrita.
+async function salvarNaTabelaAlunos(nome) {
   // Tenta atualizar/inserir usando id = usuarioAtual.id
   const { error: erroUpdateId } = await perfilSupabase
     .from('alunos')
-    .update({ nome, instituicao: curso })
+    .update({ nome })
     .eq('id', usuarioAtual.id);
 
   if (!erroUpdateId) return { error: null };
@@ -198,13 +197,13 @@ async function salvarNaTabelaAlunos(nome, curso) {
   // Se não atualizou nenhuma linha, tenta inserir ou atualizar por user_id
   const { error: erroUpsert } = await perfilSupabase
     .from('alunos')
-    .upsert([{ id: usuarioAtual.id, nome, instituicao: curso }], { onConflict: 'id' });
+    .upsert([{ id: usuarioAtual.id, nome }], { onConflict: 'id' });
 
   if (!erroUpsert) return { error: null };
 
   const { error: erroUpdateUserId } = await perfilSupabase
     .from('alunos')
-    .update({ nome, instituicao: curso })
+    .update({ nome })
     .eq('user_id', usuarioAtual.id);
 
   return { error: erroUpdateUserId };
@@ -217,7 +216,7 @@ async function salvarNaTabelaAlunos(nome, curso) {
 function atualizarDadosNaTela() {
   const metadata = usuarioAtual.user_metadata || {};
   const nome = metadata.full_name || metadata.nome || usuarioAtual.email?.split('@')[0] || 'Usuário';
-  const curso = metadata.course || metadata.instituicao || CURSO_PADRAO;
+  const curso = metadata.course || 'Curso não informado';
   const iniciais = nome.substring(0, 2).toUpperCase();
 
   const campos = {
@@ -262,7 +261,7 @@ function carregarPreferenciasEPrivacidade() {
 // ---------------------------------------------------------------------------
 function carregarTagsSalvas() {
   const salvas = usuarioAtual.user_metadata?.tags;
-  tagsUsuario = Array.isArray(salvas) ? [...salvas] : [...TAGS_PADRAO];
+  tagsUsuario = Array.isArray(salvas) ? [...salvas] : [];
   renderizarTags();
 }
 
@@ -304,7 +303,7 @@ async function adicionarTagAoBanco() {
   const { error } = await atualizarMetadados({ tags: [...tagsUsuario, valor] });
 
   if (error) {
-    alert(`Erro ao salvar tag: ${error.message}`);
+    mostrarAviso(`Não foi possível salvar o tópico. ${traduzirErro(error.message)}`, 'erro');
     return;
   }
 
@@ -330,7 +329,7 @@ async function removerTagEAtualizar(texto) {
         tagsUsuario = tagsAnteriores;
         renderizarTags();
 
-        alert(`Erro ao remover tag: ${error.message}`);
+        mostrarAviso(`Não foi possível remover o tópico. ${traduzirErro(error.message)}`, 'erro');
         return;
     }
 
@@ -360,7 +359,7 @@ function openProfileModal() {
   const inputName = byId('inputName');
   const inputCourse = byId('inputCourse');
   if (inputName) inputName.value = meta.full_name || meta.nome || '';
-  if (inputCourse) inputCourse.value = meta.course || meta.instituicao || CURSO_PADRAO;
+  if (inputCourse) inputCourse.value = meta.course || '';
 }
 
 function closeProfileModal() {
@@ -380,7 +379,7 @@ async function saveProfile() {
   const novoCurso = inputCourse ? inputCourse.value.trim() : '';
 
   if (!novoNome) {
-    alert('O nome não pode estar vazio.');
+    mostrarAviso('O nome não pode ficar vazio.', 'erro');
     return;
   }
 
@@ -391,11 +390,11 @@ async function saveProfile() {
 
   if (erroAuth) {
     window.registrarAcaoAvaliacao?.('profile_save_failed');
-    alert(`Erro ao salvar no Auth: ${erroAuth.message}`);
+    mostrarAviso(`Não foi possível salvar o perfil. ${traduzirErro(erroAuth.message)}`, 'erro');
     return;
   }
 
-  const { error: erroAlunos } = await salvarNaTabelaAlunos(novoNome, novoCurso);
+  const { error: erroAlunos } = await salvarNaTabelaAlunos(novoNome);
   if (erroAlunos) {
     console.warn('Aviso ao sincronizar tabela alunos:', erroAlunos.message);
   }
@@ -454,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.registrarAcaoAvaliacao?.(
             'profile_settings_attempted'
         );
+        mostrarAviso('Configurações ainda estão em desenvolvimento.', 'info');
     });
 
 });

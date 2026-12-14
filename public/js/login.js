@@ -31,6 +31,18 @@ function setSucesso(mensagem) {
   if (mensagem && loginErro) loginErro.hidden = true;
 }
 
+// "Lembrar de mim": guarda só o e-mail neste aparelho (nunca a senha)
+const CHAVE_EMAIL_LEMBRADO = 'conecta_email_lembrado';
+const campoEmail = document.getElementById('email');
+const campoLembrar = document.getElementById('lembrar');
+try {
+  const emailSalvo = localStorage.getItem(CHAVE_EMAIL_LEMBRADO);
+  if (emailSalvo && campoEmail && campoLembrar) {
+    campoEmail.value = emailSalvo;
+    campoLembrar.checked = true;
+  }
+} catch { /* navegador sem localStorage: segue sem lembrar */ }
+
 if (form) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -70,6 +82,11 @@ if (form) {
         }
         return;
       }
+
+      try {
+        if (campoLembrar?.checked) localStorage.setItem(CHAVE_EMAIL_LEMBRADO, email);
+        else localStorage.removeItem(CHAVE_EMAIL_LEMBRADO);
+      } catch { /* sem localStorage */ }
 
       window.location.href = `${getRedirectBaseUrl()}/pages/dashboard.html`;
     } catch (error) {

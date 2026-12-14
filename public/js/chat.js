@@ -6,6 +6,7 @@ const chatSupabase =
   );
 
 let salaAtualId = null;
+let salaAtual = null;
 let usuarioAtual = null;
 let arquivoSelecionado = null;
 
@@ -46,11 +47,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if ((!conteudo && !arquivoSelecionado) || !salaAtualId) return;
 
+      // Quem ainda não é membro entra na sala automaticamente ao enviar a primeira mensagem
       const eMembro = await verificarSeEMembro(salaAtualId, usuarioAtual.id);
-      if (!eMembro) {
-        alert('Você precisa entrar na sala antes de enviar mensagens ou materiais.');
-        return;
-      }
+      if (!eMembro && !(await entrarNaSala(salaAtualId))) return;
 
       const nomeUsuario =
         usuarioAtual.user_metadata?.nome ||
@@ -72,7 +71,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (uploadError) {
           console.error('Erro ao enviar arquivo:', uploadError);
-          alert('Erro ao enviar o arquivo. Verifique se o bucket "materiais-chat" existe no Supabase Storage.');
+          mostrarAviso('Não foi possível enviar o arquivo. Tente novamente em instantes.', 'erro');
           return;
         }
 
@@ -99,7 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (err) {
         console.error('Erro ao enviar mensagem:', err);
-        alert(`Erro ao enviar mensagem: ${err.message}`);
+        mostrarAviso(`Não foi possível enviar a mensagem. ${traduzirErro(err.message)}`, 'erro');
       } else {
         if (conteudo) {
           window.registrarAcaoAvaliacao?.('message_sent');
@@ -115,7 +114,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         arquivoSelecionado = null;
         if (inputFile) inputFile.value = '';
 
-        await carregarMateriaisCompartilhados(salaAtualId);
+        if (!eMembro) {
+          await mudarSala(salaAtual); // carrega mensagens e participantes agora que é membro
+        } else {
+          await carregarMateriaisCompartilhados(salaAtualId);
+        }
       }
     });
   }
@@ -169,6 +172,7 @@ async function carregarPerfilHeader() {
     usuarioAtual.email.split('@')[0];
 
   const curso =
+    usuarioAtual.user_metadata?.course ||
     aluno?.instituicao ||
     usuarioAtual.user_metadata?.instituicao ||
     'Estudante';
@@ -232,7 +236,7 @@ async function salvarNovaSala() {
   const topico = document.getElementById('inputTopicoSala').value.trim();
 
   if (!nome) {
-    alert('Digite o nome da sala.');
+    mostrarAviso('Digite o nome da sala.', 'erro');
     return;
   }
 
@@ -243,7 +247,7 @@ async function salvarNovaSala() {
 
   if (error) {
     console.error('Erro ao criar sala:', error);
-    alert(`Erro ao criar sala: ${error.message}`);
+    mostrarAviso(`Não foi possível criar a sala. ${traduzirErro(error.message)}`, 'erro');
   } else {
     window.registrarAcaoAvaliacao?.('room_created');
 
@@ -263,6 +267,7 @@ async function verificarSeEMembro(salaId, userId) {
 }
 
 async function mudarSala(sala) {
+  salaAtual = sala;
   salaAtualId = sala.id;
 
   const chatHeaderTitle = document.querySelector('.chat-main .chat-header h2');
@@ -276,10 +281,15 @@ async function mudarSala(sala) {
     const container = document.querySelector('.messages-container');
     container.innerHTML = `
       <div class="system-message" style="display: flex; flex-direction: column; gap: 0.8rem; align-items: center; padding: 2rem;">
-        <span>🔒 Você precisa entrar na sala <strong>"${escapeHtml(sala.nome)}"</strong> para ver as mensagens e materiais.</span>
-        <button class="btn btn-primary btn-sm" onclick="entrarNaSalaAtual('${sala.id}', '${escapeHtml(sala.nome)}')">🚀 Entrar na Sala</button>
+        <span>Você ainda não participa da sala <strong>"${escapeHtml(sala.nome)}"</strong>.</span>
+        <span>Clique em <strong>Entrar na Sala</strong> ou simplesmente escreva sua mensagem abaixo: você entra automaticamente.</span>
+        <button type="button" class="btn btn-primary btn-sm btn-entrar-sala">🚀 Entrar na Sala</button>
       </div>
     `;
+    // addEventListener em vez de onclick: nomes com aspas não quebram nem injetam código
+    container.querySelector('.btn-entrar-sala').addEventListener('click', async () => {
+      if (await entrarNaSala(sala.id)) await mudarSala(sala);
+    });
 
     document.querySelector('.chat-details .user-list').innerHTML = '<li>🔒 Restrito a membros</li>';
     document.querySelector('.chat-details .shared-materials').innerHTML = '<p style="font-size: 0.8rem; color: #64748b; padding: 0.5rem;">Conteúdo restrito.</p>';
@@ -292,7 +302,8 @@ async function mudarSala(sala) {
   escutarTempoReal(sala.id);
 }
 
-window.entrarNaSalaAtual = async function (salaId, nomeSala) {
+// Registra o usuário como membro da sala. Retorna true se deu certo.
+async function entrarNaSala(salaId) {
   const { data: aluno } = await chatSupabase
     .from('alunos')
     .select('nome')
@@ -311,17 +322,17 @@ window.entrarNaSalaAtual = async function (salaId, nomeSala) {
 
   if (error) {
     console.error('Erro ao entrar na sala:', error);
-    alert(`Erro ao entrar na sala: ${error.message}`);
-  } else {
-    window.registrarAcaoAvaliacao?.('room_joined');
-    alert(`Você entrou na sala "${nomeSala}" com sucesso!`);
-    mudarSala({ id: salaId, nome: nomeSala });
+    mostrarAviso(`Não foi possível entrar na sala. ${traduzirErro(error.message)}`, 'erro');
+    return false;
   }
-};
+  window.registrarAcaoAvaliacao?.('room_joined');
+  mostrarAviso('Você entrou na sala! Agora pode conversar com o grupo.');
+  return true;
+}
 
 window.sairDaSalaAtual = async function () {
   if (!salaAtualId) {
-    alert('Nenhuma sala selecionada.');
+    mostrarAviso('Nenhuma sala selecionada.', 'erro');
     return;
   }
 
@@ -336,11 +347,11 @@ window.sairDaSalaAtual = async function () {
 
   if (error) {
     console.error('Erro ao sair da sala:', error);
-    alert(`Erro ao sair da sala: ${error.message}`);
+    mostrarAviso(`Não foi possível sair da sala. ${traduzirErro(error.message)}`, 'erro');
   } else {
     await window.registrarAcaoAvaliacao?.('room_left');
-    alert('Você saiu da sala com sucesso.');
-    window.location.reload();
+    mostrarAviso('Você saiu da sala.');
+    setTimeout(() => window.location.reload(), 1200);
   }
 };
 

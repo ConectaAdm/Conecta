@@ -64,7 +64,7 @@ async function carregarDadosUsuario() {
       .maybeSingle();
 
     const nomeCompleto = user.user_metadata?.nome || user.user_metadata?.full_name || aluno?.nome || user.email.split('@')[0];
-    const instituicao = user.user_metadata?.instituicao || aluno?.instituicao || 'Eng. Software';
+    const instituicao = user.user_metadata?.course || user.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
 
     const nameElement = document.getElementById('headerUserName');
     const courseElement = document.getElementById('headerUserCourse');
@@ -149,9 +149,9 @@ function toggleTimer() {
         if (currentMode === 'foco') {
           completedCycles++;
           updateCyclesUI();
-          alert('Parabéns! Sessão de foco concluída.');
+          mostrarAviso('Parabéns! Sessão de foco concluída. Que tal uma pausa?', 'sucesso', 8000);
         } else {
-          alert('Pausa encerrada! Hora de voltar ao foco.');
+          mostrarAviso('Pausa encerrada! Hora de voltar ao foco.', 'info', 8000);
         }
       }
     }, 1000);
@@ -275,7 +275,7 @@ async function addTask(e) {
 
   if (error) {
     console.error('Erro ao salvar tarefa:', error.message);
-    alert('Erro ao salvar tarefa: ' + error.message);
+    mostrarAviso(`Não foi possível salvar a tarefa. ${traduzirErro(error.message)}`, 'erro');
     return;
   }
 

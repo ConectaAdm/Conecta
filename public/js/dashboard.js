@@ -37,7 +37,7 @@ window.openProfileModal = function() {
   const inputCourse = document.getElementById('inputCourse');
 
   if (inputName && nameElement) inputName.value = nameElement.innerText;
-  if (inputCourse && courseElement) inputCourse.value = courseElement.innerText;
+  if (inputCourse) inputCourse.value = usuarioAtual?.user_metadata?.course || '';
 };
 
 window.closeProfileModal = function() {
@@ -47,17 +47,17 @@ window.closeProfileModal = function() {
 
 window.saveProfile = async function() {
   const novoNome = document.getElementById('inputName')?.value.trim();
-  const novaInstituicao = document.getElementById('inputCourse')?.value.trim();
+  const novoCurso = document.getElementById('inputCourse')?.value.trim();
 
   if (!novoNome) {
-    alert('O nome não pode estar vazio.');
+    mostrarAviso('O nome não pode ficar vazio.', 'erro');
     return;
   }
 
   try {
     // 1. Atualiza no Supabase Auth (metadados)
     const { data, error: authError } = await sb.auth.updateUser({
-      data: { nome: novoNome, instituicao: novaInstituicao, full_name: novoNome }
+      data: { nome: novoNome, course: novoCurso, full_name: novoNome }
     });
 
     if (authError) throw authError;
@@ -66,16 +66,16 @@ window.saveProfile = async function() {
     if (usuarioAtual) {
       await sb
         .from('alunos')
-        .update({ nome: novoNome, instituicao: novaInstituicao })
+        .update({ nome: novoNome })
         .eq('id', usuarioAtual.id);
     }
 
-    alert('Perfil atualizado com sucesso!');
+    mostrarAviso('Perfil atualizado com sucesso!');
     window.closeProfileModal();
     await carregarDadosUsuario(); // Recarrega os dados imediatamente na tela
 
   } catch (err) {
-    alert('Erro ao salvar perfil: ' + err.message);
+    mostrarAviso(`Não foi possível salvar o perfil. ${traduzirErro(err.message)}`, 'erro');
     console.error(err);
   }
 };
@@ -163,7 +163,7 @@ async function carregarDadosUsuario() {
     // 2º tabela alunos
     // 3º email
     const nomeCompleto = user.user_metadata?.nome || user.user_metadata?.full_name || user.user_metadata?.name || aluno?.nome || user.email.split('@')[0];
-    const instituicao = user.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
+    const instituicao = user.user_metadata?.course || user.user_metadata?.instituicao || aluno?.instituicao || 'Estudante';
 
     const nameElement = document.getElementById('headerUserName');
     const courseElement = document.getElementById('headerUserCourse');
